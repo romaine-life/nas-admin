@@ -13,11 +13,11 @@ It was at-home-tools' `nas` package until shared packages got repositories of th
 ## Using it
 
 ```text
-require github.com/romaine-life/nas-admin v0.1.0
+require forgejo.romaine.life/romaine-life/nas-admin v0.1.0
 ```
 
 ```go
-import nas "github.com/romaine-life/nas-admin"
+import nas "forgejo.romaine.life/romaine-life/nas-admin"
 ```
 
 ## Testing
