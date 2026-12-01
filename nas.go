@@ -20,8 +20,8 @@ import (
 	"strings"
 	"time"
 
+	authclient "forgejo.romaine.life/romaine-life/auth-client"
 	"forgejo.romaine.life/romaine-life/netclient"
-	authclient "github.com/romaine-life/auth/client"
 )
 
 const (
