@@ -790,6 +790,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "goos"
+version = "0.1.0"
+source = "git+https://forgejo.romaine.life/romaine-life/goos?tag=v0.1.0#e51bd793f94427a701fec87fbb43b2694e4e63f0"
+dependencies = [
+ "gopath",
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "gopath"
+version = "0.1.0"
+source = "git+https://forgejo.romaine.life/romaine-life/gopath?tag=v0.1.0#6db20a40edd72a476ed33911117ca7d35f82a356"
+dependencies = [
+ "gostrings",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "gostrings"
 version = "0.1.0"
 source = "git+https://forgejo.romaine.life/romaine-life/gostrings?tag=v0.1.0#7be406021a488db0c40a2eedde6be94d8fadd4ea"
@@ -1280,8 +1299,10 @@ dependencies = [
 [[package]]
 name = "netfs"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/romaine-life/netfs?tag=v0.1.5#7c7fb5ba0796cac8583ace59015b2dbe7c125cfa"
+source = "git+https://forgejo.romaine.life/romaine-life/netfs?tag=v0.1.7#7f1176c48d3fc2d2ffaecc35971c07dfc790ca14"
 dependencies = [
+ "goos",
+ "gopath",
  "netclient",
  "windows-sys 0.61.2",
 ]

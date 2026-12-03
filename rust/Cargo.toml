@@ -21,7 +21,7 @@ serde = { version = "1", features = ["derive"] }
 # DSM's web API with the client auth-client takes; its Cancel bounds the password's read.
 netclient = { git = "https://forgejo.romaine.life/romaine-life/netclient", tag = "v0.1.4" }
 # Go's path/filepath and Go's words for a failed file call.
-netfs = { git = "https://forgejo.romaine.life/romaine-life/netfs", tag = "v0.1.5" }
+netfs = { git = "https://forgejo.romaine.life/romaine-life/netfs", tag = "v0.1.7" }
 # SetupMachine's one sign-in by password, to install this PC's key (ATT-86). ring, not
 # aws-lc, as rustls here already uses.
 russh = { version = "0.65.4", default-features = false, features = ["ring", "rsa"] }
