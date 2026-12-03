@@ -1,0 +1,8 @@
+[package]
+name = "nas-admin"
+version = "0.1.0"
+edition = "2024"
+description = "The Rust crate for nas-admin, beside the Go package, which it takes over a part at a time (ATT-52)"
+license = "MIT"
+repository = "https://forgejo.romaine.life/romaine-life/nas-admin"
+publish = false
