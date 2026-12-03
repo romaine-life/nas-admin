@@ -35,16 +35,37 @@ builds outside CI.
 ## The Rust crate
 
 `rust/` is the package in Rust (ATT-86, part of ATT-52), its library named `nas_admin`; the
-Go stays until its last user has converted. It has `password` (OpenBao through
-auth-client's `bao_request`), `clean`, `sudo`, the DSM `Session` (`login`, `call`,
-`logout`), `parse_params`, `home_dir` and `has_host`. `SetupMachine`, which signs in to the
-NAS by password over SSH to install this PC's key, is not converted yet.
+Go stays until its last user has converted. It has `password` and `password_ctx`
+(OpenBao through auth-client's `bao_request_ctx`, `password` bounded at 30 seconds as
+Go's is), `clean`, `sudo`, the DSM `Session` (`login`, `call`, `logout`), `parse_params`,
+`home_dir`, `has_host` and `setup_machine` (SetupMachine), which signs in to the NAS once by
+password over SSH ([russh](https://crates.io/crates/russh)) to install this PC's key.
+`setup_machine` checks and records the NAS's host key as Go's `knownhosts` does
+(`src/knownhosts.rs` is that package's reading, matching and writing), offers the host key
+types in Go's order so the same key lands in `known_hosts`, and signs in as Go's ssh
+package does ("none" first, then the password). Programs (`ssh-keygen`, `git`, `ssh`) run
+as Go's `exec` runs them: stdout and stderr one pipe where Go gives both one writer, no
+stdin where Go gives none.
 
-Where it differs from the Go, by design: `password` has no context (the sign-in library
-bounds the read); text that isn't UTF-8 can't be a Rust string, so `parse_params`,
-`has_host` and the form encoding take only UTF-8; `quote` (Go's `strconv.Quote`, which the
-errors use) keeps unassigned code points as written where Go escapes them.
+Where it differs from the Go, by design: text that isn't UTF-8 can't be a Rust string, so
+`parse_params`, `has_host` and the form encoding take only UTF-8; `quote` (Go's
+`strconv.Quote`, which the errors use) keeps unassigned code points as written where Go
+escapes them; russh has no DSA or ML-DSA keys, so `setup_machine` neither offers those host
+key types nor reads them in `known_hosts`, where Go does.
 
-`compare_record_test.go` records the Go's answers into `compare/cases.jsonl` when
-`NAS_ADMIN_RECORD` is set (`NAS_ADMIN_RECORD=1 go test -run TestRecordForRust .`), and the
-crate's `src/compare.rs` checks them on every `cargo test`.
+`compare_record_test.go` and `compare_knownhosts_record_test.go` record the Go's answers
+into `compare/cases.jsonl` and `compare/knownhosts.jsonl` when `NAS_ADMIN_RECORD` is set
+(`NAS_ADMIN_RECORD=1 go test -run 'TestRecord' .`), and the crate's `src/compare.rs` checks
+them on every `cargo test`.
+
+`side_by_side_test.go` runs the Go and the crate (`rust/examples/side_by_side.rs`) on the
+same cases and compares what each did: `SetupMachine` against a throwaway SSH server the
+test starts, `Sudo` through a stand-in `ssh`, and DSM's sign-in, call and sign-out against a
+stand-in DSM that records each request's bytes. `ssh`, `ssh-keygen` and `git` are the test
+binary under those names, the home folder is a temporary one and the password a test one,
+so nothing real is reached. It runs when `NAS_ADMIN_SIDE_BY_SIDE` names the built driver:
+
+```bash
+cargo build --manifest-path rust/Cargo.toml --example side_by_side
+NAS_ADMIN_SIDE_BY_SIDE=target/debug/examples/side_by_side.exe go test -run TestSideBySide -v .
+```

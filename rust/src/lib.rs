@@ -4,13 +4,18 @@
 //! with the Go; the Go stays until its last user (the nas tool, router, homesvc, nascred)
 //! has converted.
 //!
-//! Not here yet: `SetupMachine`, which signs in to the NAS by password over SSH to install
-//! this PC's key. It comes with an SSH client library, proven against a throwaway server.
+//! `setup_machine` (SetupMachine) signs in to the NAS once by password over SSH, with
+//! russh, to install this PC's key; it is in `setup.rs`, and the Go known_hosts handling it
+//! needs in `knownhosts.rs`.
 
 use std::collections::HashMap;
 use std::io::{self, BufRead, Read, Write};
 use std::process::{Command, Stdio};
 
+mod knownhosts;
+mod setup;
+
+pub use setup::{setup_machine, setup_machine_at};
 /// The crate's errors, worded as the Go's.
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 
@@ -23,11 +28,20 @@ pub const DSM: &str = "https://nas.home.romaine.life:5001/webapi/entry.cgi";
 /// Where OpenBao keeps the automation account's password.
 const PASSWORD_PATH: &str = "secret/data/nas/automation";
 
-/// The automation account's password, read from OpenBao with this PC's device key. No
-/// Azure sign-in: a home PC needs none. (Go's Password bounds the read at 30 seconds and
-/// PasswordContext by its context; here the sign-in library's own limits bound it.)
+/// How long `password` gives OpenBao's read (Go's passwordTimeout).
+const PASSWORD_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// The automation account's password, read from OpenBao with this PC's device key, as
+/// `password_ctx` does, within 30 seconds (Password). No Azure sign-in: a home PC needs
+/// none.
 pub fn password() -> Result<String, Error> {
-    password_with(|path, out| authclient::bao_request("GET", path, b"", out))
+    password_ctx(&netclient::Cancel::with_timeout(PASSWORD_TIMEOUT))
+}
+
+/// The automation account's password from OpenBao (secret/nas/automation) with this PC's
+/// device key, ended where it is when `cancel` ends (PasswordContext).
+pub fn password_ctx(cancel: &netclient::Cancel) -> Result<String, Error> {
+    password_with(|path, out| authclient::bao_request_ctx(cancel, "GET", path, b"", out))
 }
 
 /// Password with OpenBao's read given, for tests to answer for it (Go's baoRead).
@@ -128,66 +142,105 @@ pub fn sudo_as(pw: &str, ssh: &str, command: &str, out: &mut dyn Write) -> Resul
         "nas-admin",
         &format!("sudo -S -p '' {command}"),
     ];
-    let (buf, result) = run_combined(ssh, &args, format!("{pw}\n").as_bytes());
+    let (buf, result) = run(ssh, &args, Some(format!("{pw}\n").as_bytes()), true);
     clean(io::Cursor::new(buf), out);
     result
 }
 
-/// Runs a program with stdin given and its stdout and stderr gathered together, as Go's
-/// exec.Cmd with both set to one buffer; the error worded as Go's.
-fn run_combined(program: &str, args: &[&str], stdin: &[u8]) -> (Vec<u8>, Result<(), Error>) {
-    let spawned = Command::new(program)
-        .args(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn();
+/// Runs a program as Go's exec.Cmd does: `stdin` its stdin, or the null device when there
+/// is none; with `combined`, its stdout and stderr one pipe (Go's Stdout and Stderr set to
+/// one writer), the bytes in the order written; without, stdout alone (Go's Output). The
+/// error is worded as Go's.
+pub(crate) fn run(
+    program: &str,
+    args: &[&str],
+    stdin: Option<&[u8]>,
+    combined: bool,
+) -> (Vec<u8>, Result<(), Error>) {
+    let mut cmd = Command::new(program);
+    cmd.args(args).stdin(if stdin.is_some() {
+        Stdio::piped()
+    } else {
+        Stdio::null()
+    });
+    let reader = if combined {
+        let pipe = io::pipe().and_then(|(r, w)| Ok((r, w.try_clone()?, w)));
+        let (reader, w1, w2) = match pipe {
+            Ok(p) => p,
+            Err(e) => return (Vec::new(), Err(e.into())),
+        };
+        cmd.stdout(w1).stderr(w2);
+        Some(reader)
+    } else {
+        cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+        None
+    };
+    let spawned = cmd.spawn();
+    // The pipe's write ends close with the Command, so the reading below ends with the child.
+    drop(cmd);
     let mut child = match spawned {
         Ok(c) => c,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => {
-            let var = if cfg!(windows) { "%PATH%" } else { "$PATH" };
-            let msg = format!(
-                "exec: {}: executable file not found in {var}",
-                quote(program)
-            );
-            return (Vec::new(), Err(msg.into()));
-        }
-        Err(e) => {
-            return (
-                Vec::new(),
-                Err(format!("exec: {}: {e}", quote(program)).into()),
-            );
-        }
+        Err(e) => return (Vec::new(), Err(start_error(program, e))),
     };
-    if let Some(mut si) = child.stdin.take() {
-        let _ = si.write_all(stdin);
+    if let (Some(mut si), Some(data)) = (child.stdin.take(), stdin) {
+        // A child that exits without reading its stdin is no error, as in Go.
+        let _ = si.write_all(data);
     }
-    // stdout and stderr into one buffer, in the order they arrive.
-    let (tx, rx) = std::sync::mpsc::channel::<Vec<u8>>();
-    let pipe = |mut p: Box<dyn Read + Send>, tx: std::sync::mpsc::Sender<Vec<u8>>| {
-        std::thread::spawn(move || {
-            let mut b = [0u8; 8192];
-            while let Ok(n) = p.read(&mut b) {
-                if n == 0 || tx.send(b[..n].to_vec()).is_err() {
-                    break;
-                }
-            }
-        })
-    };
-    let t1 = pipe(Box::new(child.stdout.take().unwrap()), tx.clone());
-    let t2 = pipe(Box::new(child.stderr.take().unwrap()), tx);
-    let buf: Vec<u8> = rx.iter().flatten().collect();
-    let _ = (t1.join(), t2.join());
-    let status = match child.wait() {
-        Ok(s) => s,
-        Err(e) => return (buf, Err(e.into())),
-    };
-    let result = match status.code() {
+    let mut buf = Vec::new();
+    match reader {
+        Some(mut r) => {
+            let _ = r.read_to_end(&mut buf);
+        }
+        None => {
+            let mut err = child.stderr.take().expect("piped");
+            let drain = std::thread::spawn(move || io::copy(&mut err, &mut io::sink()));
+            let _ = child.stdout.take().expect("piped").read_to_end(&mut buf);
+            let _ = drain.join();
+        }
+    }
+    (buf, exit_result(child.wait()))
+}
+
+/// Runs a program with stdin, stdout and stderr the null device (Go's exec.Cmd with none
+/// set), for its exit alone.
+pub(crate) fn run_quiet(program: &str, args: &[&str]) -> (Vec<u8>, Result<(), Error>) {
+    let status = Command::new(program)
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+    match status {
+        Ok(s) => (Vec::new(), exit_result(Ok(s))),
+        Err(e) => (Vec::new(), Err(start_error(program, e))),
+    }
+}
+
+/// Go's error for a program that could not start.
+fn start_error(program: &str, e: io::Error) -> Error {
+    if e.kind() == io::ErrorKind::NotFound {
+        let var = if cfg!(windows) { "%PATH%" } else { "$PATH" };
+        return format!(
+            "exec: {}: executable file not found in {var}",
+            quote(program)
+        )
+        .into();
+    }
+    format!("exec: {}: {}", quote(program), netfs::os_text(&e)).into()
+}
+
+/// Go's error for a program's exit: none for 0, else "exit status N" (on Windows a code of
+/// 65536 or more in hex, "exit status 0xc0000005", as Go's ProcessState prints it).
+fn exit_result(status: io::Result<std::process::ExitStatus>) -> Result<(), Error> {
+    let status = status?;
+    match status.code() {
         Some(0) => Ok(()),
+        Some(c) if cfg!(windows) && c as u32 >= 1 << 16 => {
+            Err(format!("exit status {:#x}", c as u32).into())
+        }
         Some(c) => Err(format!("exit status {c}").into()),
         None => Err("signal: killed".into()),
-    };
-    (buf, result)
+    }
 }
 
 /// A DSM web API session.

@@ -176,3 +176,99 @@ fn compare_with_go() {
         fails[..fails.len().min(20)].join("\n")
     );
 }
+
+/// The known_hosts port against Go's knownhosts, over the files, hosts and keys
+/// compare_knownhosts_record_test.go recorded into compare/knownhosts.jsonl.
+#[test]
+fn knownhosts_compare_with_go() {
+    use crate::knownhosts::{Db, go_base64_decode, line, normalize, parse_public_key};
+    #[derive(serde::Deserialize)]
+    struct Kh {
+        op: String,
+        #[serde(default, rename = "in", deserialize_with = "nullable")]
+        input: Vec<String>,
+        #[serde(default)]
+        out: String,
+        #[serde(default)]
+        keys: Vec<String>,
+    }
+    let file = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../compare/knownhosts.jsonl"
+    ))
+    .unwrap();
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs() as i64;
+    let mut keys = Vec::new();
+    let mut counts = std::collections::BTreeMap::<String, usize>::new();
+    let mut fails = Vec::new();
+    for l in file.lines() {
+        let c: Kh = serde_json::from_str(l).unwrap();
+        let got = match c.op.as_str() {
+            "keys" => {
+                for k in &c.keys {
+                    match parse_public_key(&unhex(k)) {
+                        Ok(key) => keys.push(Some(key)),
+                        Err(e) => {
+                            fails.push(format!("key {k}: Go reads it, Rust: {e}"));
+                            keys.push(None);
+                        }
+                    }
+                }
+                continue;
+            }
+            "check" => {
+                let content = unhex(&c.input[0]);
+                let ki: usize = c.input[2].parse().unwrap();
+                let mut db = Db::default();
+                match db.read(&content, "<known_hosts>") {
+                    Err(e) => format!("error: {e}"),
+                    Ok(()) => match &keys[ki] {
+                        None => "error: key not read".into(),
+                        Some(key) => match db.check(&c.input[1], "192.168.50.44:22", key, now) {
+                            Ok(()) => "ok".into(),
+                            Err(e) => format!("error: {e}"),
+                        },
+                    },
+                }
+            }
+            "normalize" => normalize(&c.input[0]),
+            "line" => {
+                let ki: usize = c.input[1].parse().unwrap();
+                match &keys[ki] {
+                    Some(key) => line(&[&c.input[0]], key),
+                    None => "key not read".into(),
+                }
+            }
+            "base64" => match go_base64_decode(&unhex(&c.input[0])) {
+                Ok(b) => hx(&b),
+                Err(e) => format!("error: {e}"),
+            },
+            op => panic!("unknown op {op}"),
+        };
+        *counts.entry(c.op.clone()).or_default() += 1;
+        if got != c.out {
+            // The file (check) and the text (base64) are hex; the rest is as written.
+            let mut shown = c.input.clone();
+            if matches!(c.op.as_str(), "check" | "base64") {
+                shown[0] = String::from_utf8_lossy(&unhex(&shown[0])).into_owned();
+            }
+            fails.push(format!(
+                "{} {:?}: Go {:?}, Rust {:?}",
+                c.op, shown, c.out, got
+            ));
+        }
+    }
+    eprintln!(
+        "known_hosts compared with Go: {counts:?}, {} differ",
+        fails.len()
+    );
+    assert!(
+        fails.is_empty(),
+        "{} differ:\n{}",
+        fails.len(),
+        fails[..fails.len().min(25)].join("\n")
+    );
+}
