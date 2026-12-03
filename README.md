@@ -35,7 +35,8 @@ builds outside CI.
 ## The Rust crate
 
 `rust/` is the package in Rust (ATT-86, part of ATT-52), its library named `nas_admin`; the
-Go stays until its last user has converted. It has `password` and `password_ctx`
+Go stays until its last user has converted. Go's string rules (`strconv.Quote`, `Fields`,
+`EqualFold`, `TrimSpace`) come from [gostrings](https://forgejo.romaine.life/romaine-life/gostrings). It has `password` and `password_ctx`
 (OpenBao through auth-client's `bao_request_ctx`, `password` bounded at 30 seconds as
 Go's is), `clean`, `sudo`, the DSM `Session` (`login`, `call`, `logout`), `parse_params`,
 `home_dir`, `has_host` and `setup_machine` (SetupMachine), which signs in to the NAS once by
@@ -48,9 +49,7 @@ as Go's `exec` runs them: stdout and stderr one pipe where Go gives both one wri
 stdin where Go gives none.
 
 Where it differs from the Go, by design: text that isn't UTF-8 can't be a Rust string, so
-`parse_params`, `has_host` and the form encoding take only UTF-8; `quote` (Go's
-`strconv.Quote`, which the errors use) keeps unassigned code points as written where Go
-escapes them; russh has no DSA or ML-DSA keys, so `setup_machine` neither offers those host
+`parse_params`, `has_host` and the form encoding take only UTF-8; russh has no DSA or ML-DSA keys, so `setup_machine` neither offers those host
 key types nor reads them in `known_hosts`, where Go does.
 
 `compare_record_test.go` and `compare_knownhosts_record_test.go` record the Go's answers

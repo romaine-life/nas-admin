@@ -790,6 +790,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "gostrings"
+version = "0.1.0"
+source = "git+https://forgejo.romaine.life/romaine-life/gostrings?tag=v0.1.0#7be406021a488db0c40a2eedde6be94d8fadd4ea"
+
+[[package]]
 name = "group"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1237,6 +1242,7 @@ version = "0.1.0"
 dependencies = [
  "auth-client",
  "gojson",
+ "gostrings",
  "hmac",
  "libc",
  "netclient",

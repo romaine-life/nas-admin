@@ -401,57 +401,14 @@ pub fn home_dir() -> std::path::PathBuf {
 /// An ssh config names a host: a "Host" line (any case) listing it (hasHost).
 pub fn has_host(config: &str, name: &str) -> bool {
     config.split('\n').any(|line| {
-        let f: Vec<&str> = line.split(go_space).filter(|w| !w.is_empty()).collect();
-        f.len() >= 2 && fold_eq(f[0], "host") && f[1..].contains(&name)
+        let f = gostrings::strings::fields(line);
+        f.len() >= 2 && gostrings::strings::equal_fold(f[0], "Host") && f[1..].contains(&name)
     })
 }
 
-/// Go's strings.EqualFold against a lower-case ASCII word: ASCII in any case, and the
-/// two characters Go folds into ASCII letters, ſ (s) and the Kelvin sign (k).
-fn fold_eq(s: &str, lower: &str) -> bool {
-    let fold = |c: char| match c {
-        '\u{17f}' => 's',
-        '\u{212a}' => 'k',
-        c => c.to_ascii_lowercase(),
-    };
-    s.chars().map(fold).eq(lower.chars())
-}
-
-/// Go's unicode.IsSpace, which strings.Fields splits on.
-fn go_space(c: char) -> bool {
-    c.is_whitespace()
-}
-
-/// Go's strconv.Quote: control characters and quotes escaped, printable text kept.
-/// Unassigned code points, which Go also counts unprintable, are kept as written here.
+/// Go's strconv.Quote, which the errors use.
 pub fn quote(s: &str) -> String {
-    let mut out = String::from("\"");
-    for c in s.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\x07' => out.push_str("\\a"),
-            '\x08' => out.push_str("\\b"),
-            '\x0c' => out.push_str("\\f"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            '\x0b' => out.push_str("\\v"),
-            c if (c as u32) < 0x20 || c as u32 == 0x7f => {
-                out.push_str(&format!("\\x{:02x}", c as u32))
-            }
-            c if c.is_control() || (c.is_whitespace() && c != ' ') || go_unprintable(c) => {
-                if (c as u32) < 0x10000 {
-                    out.push_str(&format!("\\u{:04x}", c as u32))
-                } else {
-                    out.push_str(&format!("\\U{:08x}", c as u32))
-                }
-            }
-            c => out.push(c),
-        }
-    }
-    out.push('"');
-    out
+    gostrings::strconv::quote(s)
 }
 
 #[cfg(test)]
@@ -478,36 +435,3 @@ fn call_answer(b: &[u8]) -> Result<Vec<u8>, Error> {
 
 #[cfg(test)]
 mod compare;
-
-/// Characters Go's unicode.IsPrint (Unicode 15.0) counts unprintable beyond the
-/// controls and spaces: the format characters (Cf) and private use (Co).
-fn go_unprintable(c: char) -> bool {
-    const RANGES: &[(u32, u32)] = &[
-        (0xAD, 0xAD),
-        (0x600, 0x605),
-        (0x61C, 0x61C),
-        (0x6DD, 0x6DD),
-        (0x70F, 0x70F),
-        (0x890, 0x891),
-        (0x8E2, 0x8E2),
-        (0x180E, 0x180E),
-        (0x200B, 0x200F),
-        (0x202A, 0x202E),
-        (0x2060, 0x2064),
-        (0x2066, 0x206F),
-        (0xFEFF, 0xFEFF),
-        (0xFFF9, 0xFFFB),
-        (0x110BD, 0x110BD),
-        (0x110CD, 0x110CD),
-        (0x13430, 0x1343F),
-        (0x1BCA0, 0x1BCA3),
-        (0x1D173, 0x1D17A),
-        (0xE0001, 0xE0001),
-        (0xE0020, 0xE007F),
-        (0xE000, 0xF8FF),
-        (0xF0000, 0xFFFFD),
-        (0x100000, 0x10FFFD),
-    ];
-    let c = c as u32;
-    RANGES.iter().any(|&(a, b)| (a..=b).contains(&c))
-}

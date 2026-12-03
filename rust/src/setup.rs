@@ -65,7 +65,7 @@ pub fn setup_machine_at(
     let pub_path = format!("{key}.pub");
     let public = std::fs::read(&pub_path).map_err(|e| netfs::path_error("open", &pub_path, e))?;
     authorize(
-        go_trim_space(&public),
+        gostrings::strings::trim_space_bytes(&public),
         &filepath::join(&[&ssh_dir, "known_hosts"]),
         addr,
         password,
@@ -150,28 +150,6 @@ fn hostname() -> String {
         let end = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
         String::from_utf8_lossy(&buf[..end]).into_owned()
     }
-}
-
-/// Go's strings.TrimSpace over bytes: Unicode white space off both ends.
-fn go_trim_space(mut b: &[u8]) -> &[u8] {
-    // char::is_whitespace is Unicode's White_Space, the set Go's unicode.IsSpace holds.
-    while let Some(c) = first_char(b).filter(|c| c.is_whitespace()) {
-        b = &b[c.len_utf8()..];
-    }
-    while let Some(c) = last_char(b).filter(|c| c.is_whitespace()) {
-        b = &b[..b.len() - c.len_utf8()];
-    }
-    b
-}
-
-fn first_char(b: &[u8]) -> Option<char> {
-    let n = b.len().min(4);
-    (1..=n).find_map(|i| std::str::from_utf8(&b[..i]).ok()?.chars().next())
-}
-
-fn last_char(b: &[u8]) -> Option<char> {
-    let n = b.len().min(4);
-    (1..=n).find_map(|i| std::str::from_utf8(&b[b.len() - i..]).ok()?.chars().next())
 }
 
 /// Go's host key algorithms in Go's order (ssh.defaultHostKeyAlgos), the certificate
