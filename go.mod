@@ -1,10 +1,10 @@
-module forgejo.romaine.life/romaine-life/nas-admin
+module forgejo.romaine.life/ordos/nas-admin
 
 go 1.26.1
 
 require (
-	forgejo.romaine.life/romaine-life/auth-client v0.1.9
-	forgejo.romaine.life/romaine-life/netclient v0.1.2
+	forgejo.romaine.life/ordos/auth-client v0.1.11
+	forgejo.romaine.life/ordos/netclient v0.1.8
 	golang.org/x/crypto v0.58.0
 )
 

@@ -43,7 +43,7 @@ import (
 	"testing"
 	"time"
 
-	"forgejo.romaine.life/romaine-life/netclient"
+	"forgejo.romaine.life/ordos/netclient"
 	"golang.org/x/crypto/ssh"
 )
 

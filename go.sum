@@ -1,7 +1,7 @@
-forgejo.romaine.life/romaine-life/auth-client v0.1.9 h1:Fk9rnDaXrqDa8mE6h2BSK6lqzxowmz3Qk8rPbbMWtRk=
-forgejo.romaine.life/romaine-life/auth-client v0.1.9/go.mod h1:O2LrtQycj3RbQa9bcYNcD97499kakokzq6U7h7ZCfeE=
-forgejo.romaine.life/romaine-life/netclient v0.1.2 h1:fftF7ok2udzLffgAbDJbH6T2ZOt9fU2khj+E8W3LeM0=
-forgejo.romaine.life/romaine-life/netclient v0.1.2/go.mod h1:kBy//rRAWIAPqiZIlO2yjVmu0fLRU7D/HU3olHbGRkI=
+forgejo.romaine.life/ordos/auth-client v0.1.11 h1:luk9fRkXTbCEGDlSyOECTMRJTzq4wQPiyIQiT6xWm7E=
+forgejo.romaine.life/ordos/auth-client v0.1.11/go.mod h1:tFLy8G6CeUADo+gj5E8DORyJC1pwr/OTaXlOY4/IYaY=
+forgejo.romaine.life/ordos/netclient v0.1.8 h1:7hq/hmX6U+ToQ9VpXC/NCKcrIdlW/dwXOwnb/6ZL0Sk=
+forgejo.romaine.life/ordos/netclient v0.1.8/go.mod h1:d3K1DYrHCyfyBMrhUV5hJvEAekpS631Lii8e1v9BMyc=
 github.com/99designs/go-keychain v0.0.0-20191008050251-8e49817e8af4 h1:/vQbFIOMbk2FiG/kXiLl8BRyzTWDw7gX/Hz7Dd5eDMs=
 github.com/99designs/go-keychain v0.0.0-20191008050251-8e49817e8af4/go.mod h1:hN7oaIRCjzsZ2dE+yG5k+rsdt3qcwykqK6HVGcKwsw4=
 github.com/99designs/keyring v1.2.2 h1:pZd3neh/EmUzWONb35LxQfvuY7kiSXAq3HQd97+XBn0=

@@ -2,7 +2,7 @@
 // is in OpenBao (secret/nas/automation) and never typed or printed.
 //
 // It is public because the nas command, router and homesvc are in their own
-// repositories (romaine-life/nas, romaine-life/router, romaine-life/homesvc; AHT-254),
+// repositories (ordos/nas, ordos/router, ordos/homesvc; AHT-254),
 // and nascred signs logons in with it.
 package nas
 
@@ -20,8 +20,8 @@ import (
 	"strings"
 	"time"
 
-	authclient "forgejo.romaine.life/romaine-life/auth-client"
-	"forgejo.romaine.life/romaine-life/netclient"
+	authclient "forgejo.romaine.life/ordos/auth-client"
+	"forgejo.romaine.life/ordos/netclient"
 )
 
 const (
