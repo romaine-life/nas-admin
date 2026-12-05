@@ -55,3 +55,17 @@ fn password_reads_openbao() {
     });
     assert!(empty.is_err(), "an empty password passed");
 }
+
+#[test]
+fn a_failed_exit_carries_its_code() {
+    let (prog, args): (&str, &[&str]) = if cfg!(windows) {
+        ("cmd", &["/c", "exit 3"])
+    } else {
+        ("sh", &["-c", "exit 3"])
+    };
+    let (_, result) = run(prog, args, None, true);
+    let err = result.unwrap_err();
+    assert_eq!(err.to_string(), "exit status 3");
+    let exit = err.downcast_ref::<ExitError>().expect("an ExitError");
+    assert_eq!(exit.exit_code(), 3);
+}

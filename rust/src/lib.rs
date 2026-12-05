@@ -235,13 +235,40 @@ fn exit_result(status: io::Result<std::process::ExitStatus>) -> Result<(), Error
     let status = status?;
     match status.code() {
         Some(0) => Ok(()),
-        Some(c) if cfg!(windows) && c as u32 >= 1 << 16 => {
-            Err(format!("exit status {:#x}", c as u32).into())
-        }
-        Some(c) => Err(format!("exit status {c}").into()),
-        None => Err("signal: killed".into()),
+        code => Err(Box::new(ExitError { code })),
     }
 }
+
+/// A program that ran and exited other than 0: Go's `*exec.ExitError`. A caller that passes
+/// the program's exit on, as `nas sudo` does, finds it with `downcast_ref::<ExitError>()`.
+#[derive(Debug)]
+pub struct ExitError {
+    /// The exit code; none when a signal ended the program.
+    code: Option<i32>,
+}
+
+impl ExitError {
+    /// Go's `ExitCode`: the program's exit code, or -1 when a signal ended it.
+    pub fn exit_code(&self) -> i32 {
+        self.code.unwrap_or(-1)
+    }
+}
+
+/// Worded as Go's ProcessState: "exit status N", on Windows a code of 65536 or more in
+/// hex ("exit status 0xc0000005").
+impl std::fmt::Display for ExitError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self.code {
+            Some(c) if cfg!(windows) && c as u32 >= 1 << 16 => {
+                write!(f, "exit status {:#x}", c as u32)
+            }
+            Some(c) => write!(f, "exit status {c}"),
+            None => f.write_str("signal: killed"),
+        }
+    }
+}
+
+impl std::error::Error for ExitError {}
 
 /// A DSM web API session.
 pub struct Session {
