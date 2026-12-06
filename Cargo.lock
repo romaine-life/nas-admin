@@ -75,15 +75,15 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 [[package]]
 name = "auth-client"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/ordos/auth-client?tag=v0.1.11#d1937bfdedf82ceca02038a5491f874c22f85690"
+source = "git+https://forgejo.romaine.life/ordos/auth-client#d1937bfdedf82ceca02038a5491f874c22f85690"
 dependencies = [
  "base64",
  "fastrand",
  "getrandom 0.3.4",
- "gojson",
- "gostrings",
+ "gojson 0.1.0 (git+https://forgejo.romaine.life/ordos/gojson?tag=v0.1.0)",
+ "gostrings 0.1.0 (git+https://forgejo.romaine.life/ordos/gostrings?tag=v0.1.4)",
  "gotime",
- "netclient",
+ "netclient 0.1.0 (git+https://forgejo.romaine.life/ordos/netclient?tag=v0.1.8)",
  "p256 0.13.2",
  "serde",
  "serde_json",
@@ -705,6 +705,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "fnv"
+version = "1.0.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
+
+[[package]]
 name = "foldhash"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -876,6 +882,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "gojson"
+version = "0.1.0"
+source = "git+https://forgejo.romaine.life/ordos/gojson#e438fe05d94c3f91463af18eb44126acbb3d1676"
+dependencies = [
+ "base64",
+ "gostrings 0.1.0 (git+https://forgejo.romaine.life/ordos/gostrings?tag=v0.1.7)",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "goos"
 version = "0.1.0"
 source = "git+https://forgejo.romaine.life/ordos/goos?tag=v0.1.8#4ae26578fbf157609209c452b15fd9f12f890dfa"
@@ -890,7 +907,7 @@ name = "gopath"
 version = "0.1.0"
 source = "git+https://forgejo.romaine.life/ordos/gopath?tag=v0.1.4#9b85cb307481a43fcb0d4b0823b0a67f7a3a4b08"
 dependencies = [
- "gostrings",
+ "gostrings 0.1.0 (git+https://forgejo.romaine.life/ordos/gostrings?tag=v0.1.4)",
  "windows-sys 0.61.2",
 ]
 
@@ -900,11 +917,21 @@ version = "0.1.0"
 source = "git+https://forgejo.romaine.life/ordos/gostrings?tag=v0.1.4#0cfa9cbfa783b97826a1e70c20c684c9e9447a2b"
 
 [[package]]
+name = "gostrings"
+version = "0.1.0"
+source = "git+https://forgejo.romaine.life/ordos/gostrings?tag=v0.1.7#324b93a86544bc82c9b32c5fd41f71042534157a"
+
+[[package]]
+name = "gostrings"
+version = "0.1.0"
+source = "git+https://forgejo.romaine.life/ordos/gostrings#324b93a86544bc82c9b32c5fd41f71042534157a"
+
+[[package]]
 name = "gotime"
 version = "0.1.0"
 source = "git+https://forgejo.romaine.life/ordos/gotime?tag=v0.1.5#3a370f54bb0d888311bc33254c73b3c3d6940047"
 dependencies = [
- "gojson",
+ "gojson 0.1.0 (git+https://forgejo.romaine.life/ordos/gojson?tag=v0.1.0)",
  "serde",
  "windows-sys 0.61.2",
 ]
@@ -929,6 +956,25 @@ dependencies = [
  "ff 0.14.0",
  "rand_core 0.10.1",
  "subtle",
+]
+
+[[package]]
+name = "h2"
+version = "0.4.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b634322c4924093fe6a6e05ecbe5717cd3c6014934455f4ae8e5cf14ba3264a8"
+dependencies = [
+ "atomic-waker",
+ "bytes",
+ "fnv",
+ "futures-core",
+ "futures-sink",
+ "http",
+ "indexmap",
+ "slab",
+ "tokio",
+ "tokio-util",
+ "tracing",
 ]
 
 [[package]]
@@ -1035,7 +1081,9 @@ checksum = "229c6ff5584df4c6becbfe00567128bac768c8cd32ebc8a8366bd81ed072e8f3"
 dependencies = [
  "atomic-waker",
  "bytes",
+ "futures-channel",
  "futures-core",
+ "h2",
  "http",
  "http-body",
  "httparse",
@@ -1373,14 +1421,14 @@ dependencies = [
 
 [[package]]
 name = "nas-admin"
-version = "0.1.0"
+version = "0.1.15"
 dependencies = [
  "auth-client",
- "gojson",
- "gostrings",
+ "gojson 0.1.0 (git+https://forgejo.romaine.life/ordos/gojson)",
+ "gostrings 0.1.0 (git+https://forgejo.romaine.life/ordos/gostrings)",
  "hmac 0.13.0",
  "libc",
- "netclient",
+ "netclient 0.1.0 (git+https://forgejo.romaine.life/ordos/netclient)",
  "netfs",
  "russh",
  "serde",
@@ -1399,7 +1447,30 @@ dependencies = [
  "fastrand",
  "flate2",
  "futures",
- "gostrings",
+ "gostrings 0.1.0 (git+https://forgejo.romaine.life/ordos/gostrings?tag=v0.1.4)",
+ "http",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "rustls",
+ "rustls-platform-verifier",
+ "socket2",
+ "tokio",
+ "tokio-rustls",
+ "url",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "netclient"
+version = "0.1.0"
+source = "git+https://forgejo.romaine.life/ordos/netclient#2af789c2092609dd7a3f988f4aa51f51f9118f5d"
+dependencies = [
+ "bytes",
+ "fastrand",
+ "flate2",
+ "futures",
+ "gostrings 0.1.0 (git+https://forgejo.romaine.life/ordos/gostrings?tag=v0.1.7)",
  "http",
  "http-body-util",
  "hyper",
@@ -1416,11 +1487,11 @@ dependencies = [
 [[package]]
 name = "netfs"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/ordos/netfs?tag=v0.1.10#f1ccbf05e417dd12041c49157cb4c08a30745c6b"
+source = "git+https://forgejo.romaine.life/ordos/netfs#f1ccbf05e417dd12041c49157cb4c08a30745c6b"
 dependencies = [
  "goos",
  "gopath",
- "netclient",
+ "netclient 0.1.0 (git+https://forgejo.romaine.life/ordos/netclient?tag=v0.1.8)",
  "windows-sys 0.61.2",
 ]
 
@@ -2490,6 +2561,39 @@ checksum = "c9cc2678c2cdd569ef8215e2afd7954ada2ae20b4fdd2c5fe6139a3b02d105db"
 dependencies = [
  "rustls",
  "tokio",
+]
+
+[[package]]
+name = "tokio-util"
+version = "0.7.20"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e464cf451ba96ebfc6f9b6542f17ee8b8956e33f1e40d9690624e59d7a7f8a4b"
+dependencies = [
+ "bytes",
+ "futures-core",
+ "futures-sink",
+ "libc",
+ "pin-project-lite",
+ "tokio",
+]
+
+[[package]]
+name = "tracing"
+version = "0.1.44"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100"
+dependencies = [
+ "pin-project-lite",
+ "tracing-core",
+]
+
+[[package]]
+name = "tracing-core"
+version = "0.1.36"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a"
+dependencies = [
+ "once_cell",
 ]
 
 [[package]]
