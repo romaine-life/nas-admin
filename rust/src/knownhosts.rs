@@ -1,8 +1,7 @@
 //! Go's golang.org/x/crypto/ssh/knownhosts (v0.58.0) as SetupMachine uses it: reading a
 //! known_hosts file, checking a host's key against it the way `knownhosts.New`'s callback
 //! does (certificates through Go's `CertChecker`), and writing a line (`Normalize`,
-//! `Line`). Errors are worded as Go's. Compared with Go over generated files in
-//! `compare.rs`.
+//! `Line`). Errors are worded as Go's.
 
 use std::collections::HashMap;
 

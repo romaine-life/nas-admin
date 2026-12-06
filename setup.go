@@ -14,8 +14,7 @@ import (
 	"golang.org/x/crypto/ssh/knownhosts"
 )
 
-// sshAddr is where authorize signs in: the NAS's SSH. A variable so the side-by-side
-// test (side_by_side_test.go) can point it at a throwaway server.
+// sshAddr is where authorize signs in: the NAS's SSH.
 var sshAddr = Host + ":22"
 
 const sshConfigEntry = `
