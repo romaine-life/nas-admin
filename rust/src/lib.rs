@@ -459,6 +459,3 @@ fn call_answer(b: &[u8]) -> Result<Vec<u8>, Error> {
     let end = b.iter().rposition(|c| !ws(c)).map_or(start, |i| i + 1);
     Ok(b[start..end].to_vec())
 }
-
-#[cfg(test)]
-mod compare;

@@ -55,20 +55,3 @@ stdin where Go gives none.
 Where it differs from the Go, by design: text that isn't UTF-8 can't be a Rust string, so
 `parse_params`, `has_host` and the form encoding take only UTF-8; russh has no DSA or ML-DSA keys, so `setup_machine` neither offers those host
 key types nor reads them in `known_hosts`, where Go does.
-
-`compare_record_test.go` and `compare_knownhosts_record_test.go` record the Go's answers
-into `compare/cases.jsonl` and `compare/knownhosts.jsonl` when `NAS_ADMIN_RECORD` is set
-(`NAS_ADMIN_RECORD=1 go test -run 'TestRecord' .`), and the crate's `src/compare.rs` checks
-them on every `cargo test`.
-
-`side_by_side_test.go` runs the Go and the crate (`rust/examples/side_by_side.rs`) on the
-same cases and compares what each did: `SetupMachine` against a throwaway SSH server the
-test starts, `Sudo` through a stand-in `ssh`, and DSM's sign-in, call and sign-out against a
-stand-in DSM that records each request's bytes. `ssh`, `ssh-keygen` and `git` are the test
-binary under those names, the home folder is a temporary one and the password a test one,
-so nothing real is reached. It runs when `NAS_ADMIN_SIDE_BY_SIDE` names the built driver:
-
-```bash
-cargo build --manifest-path rust/Cargo.toml --example side_by_side
-NAS_ADMIN_SIDE_BY_SIDE=target/debug/examples/side_by_side.exe go test -run TestSideBySide -v .
-```
