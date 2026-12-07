@@ -1,8 +1,8 @@
 # nas-admin
 
-> A library of [ordos](https://forgejo.romaine.life/ordos/ordos): ordos is its first consumer,
+> A library of [ordos](https://forgejo.romaine.life/ix/ix): ordos is its first consumer,
 > and what ordos needs decides a change here. Repositories outside ordos use it too, from
-> `forgejo.romaine.life/ordos/nas-admin`; what they need comes second.
+> `forgejo.romaine.life/ix/nas-admin`; what they need comes second.
 
 Administers the NAS as its `automation` admin account, whose password is in OpenBao
 (`secret/nas/automation`) and never typed or printed. The nas tool, router and homesvc use it, and
@@ -17,11 +17,11 @@ It was at-home-tools' `nas` package until shared packages got repositories of th
 ## Using it
 
 ```text
-require forgejo.romaine.life/ordos/nas-admin v0.1.0
+require forgejo.romaine.life/ix/nas-admin v0.1.0
 ```
 
 ```go
-import nas "forgejo.romaine.life/ordos/nas-admin"
+import nas "forgejo.romaine.life/ix/nas-admin"
 ```
 
 ## Testing
@@ -40,7 +40,7 @@ builds outside CI.
 
 `rust/` is the package in Rust (ATT-86, part of ATT-52), its library named `nas_admin`; the
 Go stays until its last user has converted. Go's string rules (`strconv.Quote`, `Fields`,
-`EqualFold`, `TrimSpace`) come from [gostrings](https://forgejo.romaine.life/ordos/gostrings). It has `password` and `password_ctx`
+`EqualFold`, `TrimSpace`) come from [gostrings](https://forgejo.romaine.life/ix/gostrings). It has `password` and `password_ctx`
 (OpenBao through auth-client's `bao_request_ctx`, `password` bounded at 30 seconds as
 Go's is), `clean`, `sudo`, the DSM `Session` (`login`, `call`, `logout`), `parse_params`,
 `home_dir`, `has_host` and `setup_machine` (SetupMachine), which signs in to the NAS once by
