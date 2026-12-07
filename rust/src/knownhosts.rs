@@ -106,9 +106,7 @@ pub fn parse_public_key(b: &[u8]) -> Result<Key, String> {
     };
     if !format.is_empty() {
         return Err(format!(
-            "ssh: signature algorithm {} isn't a key format; key is malformed and should be re-encoded with type {}",
-            crate::quote(&algo),
-            crate::quote(format)
+            "ssh: signature algorithm {algo:?} isn't a key format; key is malformed and should be re-encoded with type {format:?}",
         ));
     }
     Err(format!("ssh: unknown key algorithm: {algo}"))
@@ -360,17 +358,16 @@ impl Db {
             .find(|(opt, _)| opt.as_str() != "source-address")
         {
             return Err(Refused::Other(format!(
-                "ssh: unsupported critical option {} in certificate",
-                crate::quote(opt)
+                "ssh: unsupported critical option {opt:?} in certificate",
             )));
         }
         let principals = cert.valid_principals();
         if !principals.is_empty() && !principals.iter().any(|p| p == principal) {
-            let list: Vec<String> = principals.iter().map(|p| crate::quote(p)).collect();
+            let list: Vec<String> = principals.iter().map(|p| format!("{p:?}")).collect();
             return Err(Refused::Other(format!(
-                "ssh: principal {} not in the set of valid principals for given certificate: [{}]",
-                crate::quote(principal),
-                list.join(" ")
+                "ssh: principal {:?} not in the set of valid principals for given certificate: [{}]",
+                principal,
+                list.join(" "),
             )));
         }
         let after = cert.valid_after() as i64;
@@ -461,10 +458,7 @@ fn parse_line(line: &[u8]) -> Result<(String, String, Key), String> {
     }
     let (host, line) = next_word(line);
     if host.starts_with('@') {
-        return Err(format!(
-            "knownhosts: unexpected marker: {}",
-            crate::quote(&host)
-        ));
+        return Err(format!("knownhosts: unexpected marker: {host:?}",));
     }
     if line.is_empty() {
         return Err("knownhosts: missing host pattern".into());
@@ -478,9 +472,8 @@ fn parse_line(line: &[u8]) -> Result<(String, String, Key), String> {
     let key = parse_public_key(&bytes)?;
     if key.typ != want_type {
         return Err(format!(
-            "knownhosts: key type mismatch: found {}, want {}",
-            crate::quote(&key.typ),
-            crate::quote(&want_type)
+            "knownhosts: key type mismatch: found {:?}, want {want_type:?}",
+            key.typ,
         ));
     }
     Ok((marker, host, key))

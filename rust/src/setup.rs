@@ -65,7 +65,7 @@ pub fn setup_machine_at(
     let pub_path = format!("{key}.pub");
     let public = std::fs::read(&pub_path).map_err(|e| netfs::path_error("open", &pub_path, e))?;
     authorize(
-        gostrings::strings::trim_space_bytes(&public),
+        public.trim_ascii(),
         &filepath::join(&[&ssh_dir, "known_hosts"]),
         addr,
         password,

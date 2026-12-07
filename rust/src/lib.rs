@@ -220,13 +220,9 @@ pub(crate) fn run_quiet(program: &str, args: &[&str]) -> (Vec<u8>, Result<(), Er
 fn start_error(program: &str, e: io::Error) -> Error {
     if e.kind() == io::ErrorKind::NotFound {
         let var = if cfg!(windows) { "%PATH%" } else { "$PATH" };
-        return format!(
-            "exec: {}: executable file not found in {var}",
-            quote(program)
-        )
-        .into();
+        return format!("exec: {program:?}: executable file not found in {var}",).into();
     }
-    format!("exec: {}: {}", quote(program), netfs::os_text(&e)).into()
+    format!("exec: {:?}: {}", program, netfs::os_text(&e)).into()
 }
 
 /// Go's error for a program's exit: none for 0, else "exit status N" (on Windows a code of
@@ -413,7 +409,7 @@ pub fn parse_params(args: &[String]) -> Result<HashMap<String, String>, Error> {
             Some((k, v)) if !k.is_empty() => {
                 m.insert(k.to_string(), v.to_string());
             }
-            _ => return Err(format!("{} is not key=value", quote(a)).into()),
+            _ => return Err(format!("{a:?} is not key=value").into()),
         }
     }
     Ok(m)
@@ -428,14 +424,9 @@ pub fn home_dir() -> std::path::PathBuf {
 /// An ssh config names a host: a "Host" line (any case) listing it (hasHost).
 pub fn has_host(config: &str, name: &str) -> bool {
     config.split('\n').any(|line| {
-        let f = gostrings::strings::fields(line);
-        f.len() >= 2 && gostrings::strings::equal_fold(f[0], "Host") && f[1..].contains(&name)
+        let f = line.split_whitespace().collect::<Vec<_>>();
+        f.len() >= 2 && f[0].eq_ignore_ascii_case("Host") && f[1..].contains(&name)
     })
-}
-
-/// Go's strconv.Quote, which the errors use.
-pub fn quote(s: &str) -> String {
-    gostrings::strconv::quote(s)
 }
 
 #[cfg(test)]

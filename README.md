@@ -39,8 +39,8 @@ builds outside CI.
 ## The Rust crate
 
 `rust/` is the package in Rust (ATT-86, part of ATT-52), its library named `nas_admin`; the
-Go stays until its last user has converted. Go's string rules (`strconv.Quote`, `Fields`,
-`EqualFold`, `TrimSpace`) come from [gostrings](https://forgejo.romaine.life/ix/gostrings). It has `password` and `password_ctx`
+Go stays until its last user has converted. Its quoting, case folding and trimming are Rust's
+standard library's. It has `password` and `password_ctx`
 (OpenBao through auth-client's `bao_request_ctx`, `password` bounded at 30 seconds as
 Go's is), `clean`, `sudo`, the DSM `Session` (`login`, `call`, `logout`), `parse_params`,
 `home_dir`, `has_host` and `setup_machine` (SetupMachine), which signs in to the NAS once by
