@@ -1,8 +1,6 @@
-//! nas-admin in Rust: administers the NAS as its "automation" admin account, whose
-//! password is in OpenBao (secret/nas/automation) and never typed or printed. Converted
-//! from the Go package beside it (ATT-86, ATT-52), one function at a time, each compared
-//! with the Go; the Go stays until its last user (the nas tool, router, homesvc, nascred)
-//! has converted.
+//! nas-admin: administers the NAS as its "automation" admin account, whose password is in
+//! OpenBao (secret/nas/automation) and never typed or printed. Converted from the Go package
+//! it replaced (ATT-86, ATT-52), one function at a time, each compared with the Go.
 //!
 //! `setup_machine` (SetupMachine) signs in to the NAS once by password over SSH, with
 //! russh, to install this PC's key; it is in `setup.rs`, and the Go known_hosts handling it

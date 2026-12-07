@@ -8,50 +8,39 @@ Administers the NAS as its `automation` admin account, whose password is in Open
 (`secret/nas/automation`) and never typed or printed. The nas tool, router and homesvc use it, and
 [nascred](https://forgejo.romaine.life/romaine-life/nascred) signs logons in with it.
 
-The package is still named `nas`; the repository is `nas-admin` because `nas` is the nas tool's.
-
 It was at-home-tools' `nas` package until shared packages got repositories of their own
 ([AGT-85](https://openproject.home.romaine.life/wp/AGT-85),
-[AHT-258](https://openproject.home.romaine.life/wp/AHT-258)).
+[AHT-258](https://openproject.home.romaine.life/wp/AHT-258)), then a Go package with this Rust crate
+beside it (ATT-86) until log-ship and nascred, its last Go users, became Rust
+([LOGSHIP-2](https://openproject.home.romaine.life/wp/LOGSHIP-2)). Its Go releases (up to v0.1.17)
+keep their tags.
 
 ## Using it
 
-```text
-require forgejo.romaine.life/ix/nas-admin v0.1.0
+```toml
+nas-admin = { git = "https://forgejo.romaine.life/ix/nas-admin", tag = "<the latest release tag>" }
 ```
 
-```go
-import nas "forgejo.romaine.life/ix/nas-admin"
-```
+The library is named `nas_admin`. It has `password` and `password_ctx` (OpenBao through
+auth-client's `bao_request_ctx`, `password` bounded at 30 seconds), `clean`, `sudo`, the DSM
+`Session` (`login`, `call`, `logout`), `parse_params`, `home_dir`, `has_host` and
+`setup_machine`, which signs in to the NAS once by password over SSH
+([russh](https://crates.io/crates/russh)) to install this PC's key. `setup_machine` checks and
+records the NAS's host key as Go's `knownhosts` did (`src/knownhosts.rs`), offers the host key
+types in Go's order so the same key lands in `known_hosts`, and signs in as Go's ssh package did
+("none" first, then the password). Programs (`ssh-keygen`, `git`, `ssh`) run with stdout and
+stderr on one pipe and no stdin.
+
+Where it differs from the Go package it replaced: text that isn't UTF-8 can't be a Rust string, so
+`parse_params`, `has_host` and the form encoding take only UTF-8; russh has no DSA or ML-DSA keys,
+so `setup_machine` neither offers those host key types nor reads them in `known_hosts`.
 
 ## Testing
 
-`go test ./...`; nothing reaches the NAS or OpenBao.
+`cargo test`; nothing reaches the NAS or OpenBao.
 
 ## Shipping
 
 A library: the `release-module` topic in
 [pipeline-templates](https://forgejo.romaine.life/romaine-life/pipeline-templates)' `fleet.json`
-tags each merge that changes the code, and every fleet repository whose `go.mod` requires it
-gets a take-up. Forgejo pushes it to its public GitHub copy, which `proxy.golang.org` serves to
-builds outside CI.
-
-## The Rust crate
-
-`rust/` is the package in Rust (ATT-86, part of ATT-52), its library named `nas_admin`; the
-Go stays until its last user has converted. Go's string rules (`strconv.Quote`, `Fields`,
-`EqualFold`, `TrimSpace`) come from [gostrings](https://forgejo.romaine.life/ix/gostrings). It has `password` and `password_ctx`
-(OpenBao through auth-client's `bao_request_ctx`, `password` bounded at 30 seconds as
-Go's is), `clean`, `sudo`, the DSM `Session` (`login`, `call`, `logout`), `parse_params`,
-`home_dir`, `has_host` and `setup_machine` (SetupMachine), which signs in to the NAS once by
-password over SSH ([russh](https://crates.io/crates/russh)) to install this PC's key.
-`setup_machine` checks and records the NAS's host key as Go's `knownhosts` does
-(`src/knownhosts.rs` is that package's reading, matching and writing), offers the host key
-types in Go's order so the same key lands in `known_hosts`, and signs in as Go's ssh
-package does ("none" first, then the password). Programs (`ssh-keygen`, `git`, `ssh`) run
-as Go's `exec` runs them: stdout and stderr one pipe where Go gives both one writer, no
-stdin where Go gives none.
-
-Where it differs from the Go, by design: text that isn't UTF-8 can't be a Rust string, so
-`parse_params`, `has_host` and the form encoding take only UTF-8; russh has no DSA or ML-DSA keys, so `setup_machine` neither offers those host
-key types nor reads them in `known_hosts`, where Go does.
+tags each merge that changes the code, and programs outside the world take it by that git tag.

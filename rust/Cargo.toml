@@ -2,7 +2,7 @@
 name = "nas-admin"
 version = "0.1.15"
 edition = "2024"
-description = "Administers the NAS as its automation account: the Go package nas-admin in Rust (ATT-86, ATT-52)"
+description = "Administers the NAS as its automation account"
 license = "MIT"
 repository = "https://forgejo.romaine.life/ix/nas-admin"
 publish = false
