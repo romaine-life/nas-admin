@@ -2,7 +2,7 @@
 // is in OpenBao (secret/nas/automation) and never typed or printed.
 //
 // It is public because the nas command, router and homesvc are in their own
-// repositories (ordos/nas, ordos/router, ordos/homesvc; AHT-254),
+// repositories (ix/nas, ix/router, ix/homesvc; AHT-254),
 // and nascred signs logons in with it.
 package nas
 
