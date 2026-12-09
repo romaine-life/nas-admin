@@ -1,0 +1,18 @@
+# What ix/nas-admin builds with (pipeline-templates suites/c/uses.mjs, ORD-154): a world component as
+# <owner/repo>, an outside library by its name on the world's list (ix/ix release/outside.pin).
+ix/base
+# The automation account's password from OpenBao, with this PC's device key.
+ix/auth-client
+# git's global config: the NAS's shares trusted (safe.directory).
+ix/libgit2-world
+# DSM's web API.
+ix/netclient
+# Files under ~/.ssh, the host name, the random check words of the key's file.
+ix/platform
+# platform's core.h names logline's levels (enum logline_level) in its log calls, so this reads
+# logline's header through it.
+ix/logline
+# The NAS over SSH: SetupMachine's sign-in by password, and the account's commands by its key.
+ix/ssh-world
+# OpenBao's and DSM's answers, read as Go's encoding/json reads them.
+yyjson
