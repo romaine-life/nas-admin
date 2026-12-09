@@ -4,8 +4,8 @@ Administers the NAS as its `automation` admin account, whose password is in Open
 (`secret/nas/automation`) and never typed or printed. The nas tool, router and homesvc use it, and
 [nascred](https://forgejo.romaine.life/romaine-life/nascred) signs logons in with it.
 
-The world's component is C (ORD-327). The Go package beside it (`nas.go`, `setup.go`) stays for
-the Go modules that still import it at a tagged version, nascred and log-ship.
+The world's component is C (ORD-327). The Rust it replaced and the older Go package are in git
+history (ORD-368).
 
 ## What it gives
 
