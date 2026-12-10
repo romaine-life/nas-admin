@@ -60,104 +60,29 @@ static void nas_admin_ssh_path(str name, struct buf *out) {
 
 // ---- the account's commands, as OpenSSH's client ran them
 
-struct nas_admin_strict {
-    const struct ssh_world_known_hosts *db;
-};
-
-// BatchMode: a host known_hosts doesn't have with this key is refused, never asked about or added.
-static bool nas_admin_strict_check(void *context, str address, str remote, str type, str blob, struct buf *why) {
-    (void)type;
-    const struct nas_admin_strict *s = context;
-    return ssh_world_known_hosts_check(s->db, address, remote, blob, why) == ssh_world_host_known;
-}
-
-// ssh's own failure: its words where its stderr was, and its exit, 255.
-STATUS static enum status nas_admin_ssh_failed(str words, struct buf *out, struct nas_admin_failure *failure,
-                                               struct buf *why) {
-    buf_put(out, words);
-    buf_put_byte(out, '\n');
-    *failure = (struct nas_admin_failure){.exit = true, .code = 255};
-    buf_put(why, STR("exit status 255"));
-    return status_failed;
-}
-
 STATUS enum status nas_admin_ssh(str command, str input, struct buf *out, struct nas_admin_failure *failure,
                                  struct buf *why) {
     *failure = (struct nas_admin_failure){0};
-    struct buf words;
-    buf_init(&words, alloc_heap());
-    struct buf path;
-    buf_init(&path, alloc_heap());
-    struct buf file;
-    buf_init(&file, alloc_heap());
-    struct error err;
-    // known_hosts: a missing file knows no host.
-    nas_admin_ssh_path(STR("known_hosts"), &path);
-    (void)platform_file_read(buf_str(&path), &file, &err);
-    struct ssh_world_known_hosts *db = nullptr;
-    enum status s = ssh_world_known_hosts_read(buf_str(&file), buf_str(&path), &db, &words);
-    struct ssh_world_key key = {0};
-    if (s == status_ok) {
-        buf_clear(&path);
-        buf_clear(&file);
-        nas_admin_ssh_path(STR("nas_automation"), &path);
-        if (platform_file_read(buf_str(&path), &file, &err) != status_ok) {
-            buf_put(&words, error_text(&err));
-            s = status_failed;
-        } else {
-            s = ssh_world_key_read(buf_str(&file), &key, &words);
-        }
-        if (file.len > 0) {
-            memset(file.ptr, 0, file.len);
-        }
+    struct buf known_hosts;
+    buf_init(&known_hosts, alloc_heap());
+    nas_admin_ssh_path(STR("known_hosts"), &known_hosts);
+    struct buf identity;
+    buf_init(&identity, alloc_heap());
+    nas_admin_ssh_path(STR("nas_automation"), &identity);
+    struct ssh_world_batch b = {.host = STR(NAS_ADMIN_HOST),
+                                .port = 22,
+                                .user = STR(NAS_ADMIN_USER),
+                                .identity = buf_str(&identity),
+                                .known_hosts = buf_str(&known_hosts)};
+    int code = ssh_world_batch_run(&b, command, input, out);
+    buf_drop(&identity);
+    buf_drop(&known_hosts);
+    if (code == 0) {
+        return status_ok;
     }
-    struct ssh_world_conn *c = nullptr;
-    if (s == status_ok) {
-        struct nas_admin_strict strict = {.db = db};
-        struct ssh_world_config config = {
-            .address = STR(NAS_ADMIN_HOST ":22"), .check = nas_admin_strict_check, .check_context = &strict};
-        s = ssh_world_connect(&config, &c, &words);
-    }
-    if (s == status_ok) {
-        struct ssh_world_auth a;
-        ssh_world_auth_init(&a);
-        s = ssh_world_auth_key(c, STR(NAS_ADMIN_USER), &key, &a, &words);
-        if (s == status_ok && !a.success) {
-            buf_format(&words, NAS_ADMIN_USER "@" NAS_ADMIN_HOST ": Permission denied (%.*s).", (int)a.methods.len,
-                       a.methods.ptr);
-            s = status_failed;
-        }
-        ssh_world_auth_drop(&a);
-    }
-    ssh_world_key_wipe(&key);
-    if (s != status_ok) {
-        s = nas_admin_ssh_failed(buf_str(&words), out, failure, why);
-    } else {
-        struct ssh_world_exit exit;
-        ssh_world_exit_init(&exit);
-        enum ssh_world_exec_failure how = ssh_world_exec_broken;
-        if (ssh_world_exec(c, command, input, out, &exit, &how, &words) != status_ok) {
-            s = nas_admin_ssh_failed(buf_str(&words), out, failure, why);
-        } else if (!exit.has_status) {
-            // A signal, or no exit at all: OpenSSH's client exits 255.
-            *failure = (struct nas_admin_failure){.exit = true, .code = 255};
-            buf_put(why, STR("exit status 255"));
-            s = status_failed;
-        } else if (exit.status != 0) {
-            *failure = (struct nas_admin_failure){.exit = true, .code = (int)(exit.status & 0xFFU)};
-            buf_format(why, "exit status %d", failure->code);
-            s = status_failed;
-        }
-        ssh_world_exit_drop(&exit);
-    }
-    if (c != nullptr) {
-        ssh_world_close(c);
-    }
-    ssh_world_known_hosts_free(db);
-    buf_drop(&file);
-    buf_drop(&path);
-    buf_drop(&words);
-    return s;
+    *failure = (struct nas_admin_failure){.exit = true, .code = code};
+    buf_format(why, "exit status %d", code);
+    return status_failed;
 }
 
 // ---- the one sign-in by password

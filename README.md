@@ -35,8 +35,9 @@ Its errors are worded as the Go's were.
     may read it (0600 on Unix), and `~/.ssh` is made if it is missing.
   - `nas_admin_sudo` and SetupMachine's last check sign in as `ssh -o BatchMode=yes nas-admin`
     did: host `nas` port 22, `~/.ssh/known_hosts` checked and never added to, the key
-    `~/.ssh/nas_automation`. `~/.ssh/config` is not read, so an edited `nas-admin` alias has no
-    effect.
+    `~/.ssh/nas_automation`, through ix/ssh-world's `ssh_world_batch_run`, the one batch run
+    phone's commands use too (ORD-501). `~/.ssh/config` is not read, so an edited `nas-admin`
+    alias has no effect.
   - Where ssh itself failed, its exit is still 255 and its words go where its stderr went, but
     the words are ssh-world's: for a refused key, "automation@nas: Permission denied (...)."; for
     the host's key, knownhosts' words, not OpenSSH's warning.
