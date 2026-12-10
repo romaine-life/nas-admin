@@ -15,7 +15,9 @@ history (ORD-368).
   key within 30 seconds.
 - `nas_admin_sudo`: a command as root on the NAS. The account signs in with this PC's key
   (`~/.ssh/nas_automation`), and sudo reads the password on stdin. The output comes back without
-  the lines OpenSSH and sudo add to every call (`nas_admin_clean`).
+  the lines OpenSSH and sudo add to every call (`nas_admin_clean`). `nas_admin_sudo_input`
+  also sends bytes to the command's stdin after the password line, as homesvc deploy sends its
+  build and a service's bundle.
 - `nas_admin_login`, `nas_admin_call`, `nas_admin_logout`: DSM's web API.
 - `nas_admin_setup_machine`: gives this PC the automation account's SSH key and the `nas-admin`
   host alias, and trusts the NAS's git shares. It signs in to the NAS once by password to install

@@ -267,12 +267,17 @@ void nas_admin_clean(str in, struct buf *out) {
 }
 
 STATUS enum status nas_admin_sudo(str command, struct buf *out, struct nas_admin_failure *failure, struct buf *why) {
+    return nas_admin_sudo_input(command, STR(""), out, failure, why);
+}
+
+STATUS enum status nas_admin_sudo_input(str command, str input, struct buf *out, struct nas_admin_failure *failure,
+                                        struct buf *why) {
     *failure = (struct nas_admin_failure){0};
     struct buf pw;
     buf_init(&pw, alloc_heap());
     enum status s = nas_admin_password(&pw, why);
     if (s == status_ok) {
-        s = nas_admin_sudo_as(buf_str(&pw), command, out, failure, why);
+        s = nas_admin_sudo_as_input(buf_str(&pw), command, input, out, failure, why);
     }
     buf_drop(&pw);
     return s;
@@ -280,20 +285,26 @@ STATUS enum status nas_admin_sudo(str command, struct buf *out, struct nas_admin
 
 STATUS enum status nas_admin_sudo_as(str password, str command, struct buf *out, struct nas_admin_failure *failure,
                                      struct buf *why) {
+    return nas_admin_sudo_as_input(password, command, STR(""), out, failure, why);
+}
+
+STATUS enum status nas_admin_sudo_as_input(str password, str command, str input, struct buf *out,
+                                           struct nas_admin_failure *failure, struct buf *why) {
     struct buf line;
     buf_init(&line, alloc_heap());
     buf_put(&line, STR("sudo -S -p '' "));
     buf_put(&line, command);
-    struct buf input;
-    buf_init(&input, alloc_heap());
-    buf_put(&input, password);
-    buf_put_byte(&input, '\n');
+    struct buf fed;
+    buf_init(&fed, alloc_heap());
+    buf_put(&fed, password);
+    buf_put_byte(&fed, '\n');
+    buf_put(&fed, input);
     struct buf raw;
     buf_init(&raw, alloc_heap());
-    enum status s = nas_admin_ssh(buf_str(&line), buf_str(&input), &raw, failure, why);
+    enum status s = nas_admin_ssh(buf_str(&line), buf_str(&fed), &raw, failure, why);
     nas_admin_clean(buf_str(&raw), out);
     buf_drop(&raw);
-    buf_drop(&input);
+    buf_drop(&fed);
     buf_drop(&line);
     return s;
 }

@@ -44,6 +44,14 @@ STATUS enum status nas_admin_sudo(str command, struct buf *out, struct nas_admin
 // The same with the password given.
 STATUS enum status nas_admin_sudo_as(str password, str command, struct buf *out, struct nas_admin_failure *failure,
                                      struct buf *why);
+// nas_admin_sudo with input on the command's stdin after sudo's password line (sudo reads the
+// password a byte at a time, so the rest is the command's): homesvc deploy sends its build and a
+// service's bundle so.
+STATUS enum status nas_admin_sudo_input(str command, str input, struct buf *out, struct nas_admin_failure *failure,
+                                        struct buf *why);
+// The same with the password given.
+STATUS enum status nas_admin_sudo_as_input(str password, str command, str input, struct buf *out,
+                                           struct nas_admin_failure *failure, struct buf *why);
 
 // ---- DSM's web API
 
