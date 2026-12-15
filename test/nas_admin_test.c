@@ -2,7 +2,7 @@
 // answer with (go1.26's encoding/json). Nothing reaches the NAS or OpenBao.
 #include "../src/nas_admin_internal.h"
 
-#include <ammon_test.h>
+#include <test_harness.h>
 
 static str raw(const char *p, size_t n) {
     return (str){p, n};

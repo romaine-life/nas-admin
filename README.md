@@ -58,7 +58,7 @@ Its errors are worded as the Go's were.
 
 ## Run and test
 
-The tests are `test/nas_admin_test.c`, on Ammon's harness; the C suite (pipeline-templates
+The tests are `test/nas_admin_test.c`, on anvil/builder's harness; the C suite (pipeline-templates
 `suites/c`) builds them and runs them under the sanitizers. They cover `Clean`, the parameters,
 the ssh config's Host lines, the password's read from a stand-in OpenBao, DSM's and OpenBao's JSON
 against Go 1.26's words, the forms, and Go's quoting. Nothing reaches the NAS or OpenBao.
