@@ -42,6 +42,13 @@ str nas_admin_trim_space(str s);
 STATUS enum status nas_admin_ssh(str command, str input, struct buf *out, struct nas_admin_failure *failure,
                                  struct buf *why);
 
+// ~/.ssh, or the file called name in it, appended to out.
+void nas_admin_ssh_path(str name, struct buf *out);
+
+// What a held run's stderr says: whether the script began, and the lines that are neither the beat nor
+// the noise every call has, joined with " / ", appended to said.
+bool nas_admin_held_said(str stderr_text, struct buf *said);
+
 // OpenBao's answer for the password, read as Go reads it into struct { Data struct { Data struct {
 // Password string } } }; the password replaces out's bytes.
 STATUS enum status nas_admin_password_answer(str body, struct buf *password, struct buf *why);

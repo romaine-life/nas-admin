@@ -214,3 +214,32 @@ TEST(quotes_are_gos) {
     buf_drop(&out);
     EXPECT_STR_EQ(nas_admin_trim_space(STR("\xc2\xa0 key line\r\n")), STR("key line"));
 }
+
+TEST(a_held_runs_stderr_says_whether_it_began) {
+    struct buf said;
+    buf_init(&said, alloc_heap());
+    // The beats and the noise are nobody's words.
+    EXPECT(nas_admin_held_said(STR("** This session may be vulnerable to \"store now, decrypt later\" attacks.\n"
+                                   "ix-nas-began\nix-nas-beat\nix-nas-beat\n"),
+                               &said));
+    EXPECT_EQ(said.len, 0);
+    // sudo refused: the script never ran, and why is kept.
+    EXPECT(!nas_admin_held_said(STR("Sorry, try again.\nsudo: 1 incorrect password attempt\n"), &said));
+    EXPECT_STR_EQ(buf_str(&said), STR("Sorry, try again. / sudo: 1 incorrect password attempt"));
+    buf_drop(&said);
+}
+
+TEST(a_nas_that_isnt_there_is_not_held) {
+    struct nas_admin_held *h = nullptr;
+    struct buf why;
+    buf_init(&why, alloc_heap());
+    const struct nas_admin_where at = {.address = STR("127.0.0.1:1"),
+                                       .user = STR("automation"),
+                                       .identity = STR("no-such-key"),
+                                       .known_hosts = STR("no-such-file"),
+                                       .password = STR("pw")};
+    EXPECT_EQ(nas_admin_hold_at(&at, &h, &why), status_failed);
+    EXPECT(h == nullptr && why.len > 0);
+    nas_admin_release(h);
+    buf_drop(&why);
+}

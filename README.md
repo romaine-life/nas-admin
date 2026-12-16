@@ -18,6 +18,12 @@ history (ORD-368).
   the lines OpenSSH and sudo add to every call (`nas_admin_clean`). `nas_admin_sudo_input`
   also sends bytes to the command's stdin after the password line, as homesvc deploy sends its
   build and a service's bundle.
+- `nas_admin_hold`, `nas_admin_held_run`, `nas_admin_release`: one sign-in, then one `sh` script after
+  another as root, each with its input, its stdout byte for byte, and its exit. The script and its
+  input go on stdin, so the NAS's log of sudo's commands and its process list hold neither. A run
+  says whether its end was heard. While a script runs the NAS beats every 15 seconds, so one may
+  take hours and a NAS that has gone is still noticed within a minute. homesvc changes the NAS
+  this way.
 - `nas_admin_login`, `nas_admin_call`, `nas_admin_logout`: DSM's web API.
 - `nas_admin_setup_machine`: gives this PC the automation account's SSH key and the `nas-admin`
   host alias, and trusts the NAS's git shares. It signs in to the NAS once by password to install
@@ -66,6 +72,9 @@ against Go 1.26's words, the forms, and Go's quoting. Nothing reaches the NAS or
 The account's command path was also run once by hand against the NAS: SetupMachine's last check,
 `echo nas-admin ok: $(whoami)`, signed in with this PC's key and the NAS's ECDSA host key checked
 against known_hosts.
+
+The held connection is run against a real OpenSSH 8.2 sshd, cut at every step, by homesvc's tests
+(`test/made_up_nas_sshd.sh` there); here only what it makes of stderr is tested.
 
 ## How it ships
 

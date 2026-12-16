@@ -41,8 +41,7 @@ static void nas_admin_lossy(str s, struct buf *out) {
     }
 }
 
-// ~/.ssh and a file in it.
-static void nas_admin_ssh_path(str name, struct buf *out) {
+void nas_admin_ssh_path(str name, struct buf *out) {
     struct buf home;
     buf_init(&home, alloc_heap());
     nas_admin_home_dir(&home);
