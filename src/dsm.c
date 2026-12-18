@@ -2,6 +2,7 @@
 // reads it into the Go's anonymous structs: a key matches a field in any case, a later key wins,
 // null leaves a field as it was, and the first value of the wrong kind is the error, in Go's words.
 #include "nas_admin_internal.h"
+#include "nas_admin_doors.h"
 
 #include <yyjson.h>
 
@@ -399,7 +400,10 @@ STATUS static enum status nas_admin_post(const struct nas_admin_session *s, str 
     };
     struct netclient_response *resp = nullptr;
     struct netclient_error err;
-    if (netclient_send(netclient_shared(), &req, &resp, &err) != status_ok) {
+    // DSM's door (doors.h), or a test's stand-in on loopback.
+    struct decl_door_test stand_in;
+    bool test = decl_door_stand_in(req.url, &stand_in);
+    if (nas_admin_door_dsm(test ? &stand_in : nullptr, netclient_shared(), &req, &resp, &err) != status_ok) {
         buf_put(why, netclient_error_text(&err));
         return status_failed;
     }

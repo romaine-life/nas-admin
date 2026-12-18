@@ -1,6 +1,8 @@
 # What ix/nas-admin builds with (pipeline-templates suites/c/uses.mjs, ORD-154): a world component as
 # <owner/repo>, an outside library by its name on the world's list (ix/ix release/outside.pin).
 ix/base
+# Its doors (doors.h): DSM's web API, the one far end it calls itself.
+ix/decl
 # The automation account's password from OpenBao, with this PC's device key.
 ix/auth-client
 # git's global config: the NAS's shares trusted (safe.directory).
