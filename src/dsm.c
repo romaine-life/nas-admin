@@ -139,64 +139,6 @@ STATUS static enum status nas_admin_parse(str body, yyjson_doc **out, struct buf
     return status_failed;
 }
 
-// ---- OpenBao's answer: struct { Data struct { Data struct { Password string } } }
-
-#define NAS_ADMIN_SECRET "struct { Password string }"
-#define NAS_ADMIN_SECRET_DATA "struct { Data " NAS_ADMIN_SECRET " }"
-#define NAS_ADMIN_SECRET_ANSWER "struct { Data " NAS_ADMIN_SECRET_DATA " }"
-
-static void nas_admin_secret(struct nas_admin_decode *d, yyjson_val *v, struct buf *password) {
-    yyjson_val *o = nas_admin_struct(d, v, ".Data.Data", NAS_ADMIN_SECRET);
-    yyjson_val *k = nullptr;
-    yyjson_val *x = nullptr;
-    size_t i = 0;
-    size_t n = 0;
-    if (o != nullptr) {
-        yyjson_obj_foreach(o, i, n, k, x) {
-            if (nas_admin_equal_fold(nas_admin_key(k), STR("Password"))) {
-                nas_admin_string(d, x, ".Data.Data.Password", password);
-            }
-        }
-    }
-}
-
-static void nas_admin_secret_data(struct nas_admin_decode *d, yyjson_val *v, struct buf *password) {
-    yyjson_val *o = nas_admin_struct(d, v, ".Data", NAS_ADMIN_SECRET_DATA);
-    yyjson_val *k = nullptr;
-    yyjson_val *x = nullptr;
-    size_t i = 0;
-    size_t n = 0;
-    if (o != nullptr) {
-        yyjson_obj_foreach(o, i, n, k, x) {
-            if (nas_admin_equal_fold(nas_admin_key(k), STR("Data"))) {
-                nas_admin_secret(d, x, password);
-            }
-        }
-    }
-}
-
-STATUS enum status nas_admin_password_answer(str body, struct buf *password, struct buf *why) {
-    yyjson_doc *doc = nullptr;
-    if (nas_admin_parse(body, &doc, why) != status_ok) {
-        return status_failed;
-    }
-    struct nas_admin_decode d = {.why = why};
-    yyjson_val *o = nas_admin_struct(&d, yyjson_doc_get_root(doc), nullptr, NAS_ADMIN_SECRET_ANSWER);
-    yyjson_val *k = nullptr;
-    yyjson_val *x = nullptr;
-    size_t i = 0;
-    size_t n = 0;
-    if (o != nullptr) {
-        yyjson_obj_foreach(o, i, n, k, x) {
-            if (nas_admin_equal_fold(nas_admin_key(k), STR("Data"))) {
-                nas_admin_secret_data(&d, x, password);
-            }
-        }
-    }
-    yyjson_doc_free(doc);
-    return d.failed ? status_failed : status_ok;
-}
-
 // ---- DSM's answer to a login: struct { Success bool; Data struct { Sid, Synotoken string }; Error struct { Code int } }
 
 #define NAS_ADMIN_LOGIN_DATA "struct { Sid string; Synotoken string }"

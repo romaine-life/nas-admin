@@ -14,15 +14,10 @@
 
 // ---- the automation account's password
 
-// The password from OpenBao (secret/nas/automation) with this PC's device key, within 30 seconds
-// (Password), appended to out.
+// The password from ix's secrets (nas/automation/password, which a birth brings from the wad), appended to out.
 STATUS enum status nas_admin_password(struct buf *out, struct buf *why);
-// The same, ended where it is when cancel ends (PasswordContext).
+// The same; cancel is unused, as ix's secrets are in memory (PasswordContext).
 STATUS enum status nas_admin_password_within(struct netclient_cancel *cancel, struct buf *out, struct buf *why);
-// OpenBao's read of path, its answer appended to out; for tests to answer in its place (Go's baoRead).
-typedef enum status nas_admin_bao_read(void *context, str path, struct buf *out, struct buf *why);
-STATUS enum status nas_admin_password_with(nas_admin_bao_read *read, void *context, struct buf *out,
-                                           struct buf *why);
 
 // ---- commands on the NAS
 

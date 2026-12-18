@@ -2,12 +2,10 @@
 // errors and the setup use.
 #include "nas_admin_internal.h"
 
-#include <authclient.h>
+#include <secrets.h>
 
-// Where OpenBao keeps the automation account's password.
-#define NAS_ADMIN_PASSWORD_PATH "secret/data/nas/automation"
-// How long nas_admin_password gives OpenBao's read (Go's passwordTimeout).
-#define NAS_ADMIN_PASSWORD_MS 30000U
+// The automation account's password among ix's secrets (from the wad: OpenBao's secret/nas/automation).
+#define NAS_ADMIN_PASSWORD_SECRET "nas/automation/password"
 // Go's bufio.Scanner limit as Clean sets it: a longer line ends the reading.
 #define NAS_ADMIN_MAX_LINE ((size_t)1 << 20U)
 
@@ -179,55 +177,25 @@ void nas_admin_quote(str s, struct buf *out) {
 
 // ---- the password
 
-STATUS static enum status nas_admin_bao(void *context, str path, struct buf *out, struct buf *why) {
-    struct authclient_error err;
-    if (authclient_bao_request(context, STR("GET"), path, STR(""), out, &err) != status_ok) {
-        buf_put(why, error_text(&err.text));
-        return status_failed;
-    }
-    return status_ok;
-}
-
 STATUS enum status nas_admin_password(struct buf *out, struct buf *why) {
-    struct netclient_cancel *cancel = netclient_cancel_with_timeout(NAS_ADMIN_PASSWORD_MS);
-    enum status s = nas_admin_password_within(cancel, out, why);
-    netclient_cancel_unref(cancel);
+    struct secrets_value v;
+    struct error e = {};
+    enum status s = secrets_get(STR("nas-admin"), STR(NAS_ADMIN_PASSWORD_SECRET), &v, &e);
+    if (s != status_ok) {
+        buf_format(why, "reading ix's secret " NAS_ADMIN_PASSWORD_SECRET ": %s", e.text);
+    } else if (v.text.len == 0) {
+        buf_put(why, STR("ix has no " NAS_ADMIN_PASSWORD_SECRET " (a birth brings it from the wad)"));
+        s = status_failed;
+    } else {
+        buf_put(out, buf_str(&v.text));
+    }
+    secrets_value_drop(&v);
     return s;
 }
 
 STATUS enum status nas_admin_password_within(struct netclient_cancel *cancel, struct buf *out, struct buf *why) {
-    return nas_admin_password_with(nas_admin_bao, cancel, out, why);
-}
-
-STATUS enum status nas_admin_password_with(nas_admin_bao_read *read, void *context, struct buf *out,
-                                           struct buf *why) {
-    struct buf b;
-    buf_init(&b, alloc_heap());
-    struct buf e;
-    buf_init(&e, alloc_heap());
-    enum status s = read(context, STR(NAS_ADMIN_PASSWORD_PATH), &b, &e);
-    if (s != status_ok) {
-        buf_put(why, STR("reading secret/nas/automation from OpenBao: "));
-        buf_put(why, buf_str(&e));
-    }
-    struct buf pw;
-    buf_init(&pw, alloc_heap());
-    if (s == status_ok && nas_admin_password_answer(buf_str(&b), &pw, &e) != status_ok) {
-        buf_put(why, STR("OpenBao's answer for secret/nas/automation: "));
-        buf_put(why, buf_str(&e));
-        s = status_failed;
-    }
-    if (s == status_ok && pw.len == 0) {
-        buf_put(why, STR("OpenBao secret/nas/automation has no password"));
-        s = status_failed;
-    }
-    if (s == status_ok) {
-        buf_put(out, buf_str(&pw));
-    }
-    buf_drop(&pw);
-    buf_drop(&e);
-    buf_drop(&b);
-    return s;
+    (void)cancel; // ix's secrets are in memory: nothing to wait for
+    return nas_admin_password(out, why);
 }
 
 // ---- commands on the NAS

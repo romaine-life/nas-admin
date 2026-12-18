@@ -3,8 +3,8 @@
 ix/base
 # Its doors (doors.h): DSM's web API, the one far end it calls itself.
 ix/decl
-# The automation account's password from OpenBao, with this PC's device key.
-ix/auth-client
+# The automation account's password, from ix's secrets (the wad a birth brings).
+ix/secrets
 # git's global config: the NAS's shares trusted (safe.directory).
 ix/libgit2-world
 # DSM's web API.
@@ -16,5 +16,5 @@ ix/platform
 ix/logline
 # The NAS over SSH: SetupMachine's sign-in by password, and the account's commands by its key.
 ix/ssh-world
-# OpenBao's and DSM's answers, read as Go's encoding/json reads them.
+# DSM's answers, read as Go's encoding/json reads them.
 yyjson

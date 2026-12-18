@@ -416,13 +416,13 @@ STATUS static enum status nas_admin_trust(struct buf *log, struct buf *why) {
     return s;
 }
 
-STATUS static enum status nas_admin_openbao(void *context, struct buf *out, struct buf *why) {
+STATUS static enum status nas_admin_kept_password(void *context, struct buf *out, struct buf *why) {
     (void)context;
     return nas_admin_password(out, why);
 }
 
 STATUS enum status nas_admin_setup_machine(struct buf *log, struct nas_admin_failure *failure, struct buf *why) {
-    return nas_admin_setup_machine_at(log, STR(NAS_ADMIN_HOST ":22"), nas_admin_openbao, nullptr, failure, why);
+    return nas_admin_setup_machine_at(log, STR(NAS_ADMIN_HOST ":22"), nas_admin_kept_password, nullptr, failure, why);
 }
 
 STATUS enum status nas_admin_setup_machine_at(struct buf *log, str address, nas_admin_password_source *password,

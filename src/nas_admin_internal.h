@@ -49,10 +49,6 @@ void nas_admin_ssh_path(str name, struct buf *out);
 // the noise every call has, joined with " / ", appended to said.
 bool nas_admin_held_said(str stderr_text, struct buf *said);
 
-// OpenBao's answer for the password, read as Go reads it into struct { Data struct { Data struct {
-// Password string } } }; the password replaces out's bytes.
-STATUS enum status nas_admin_password_answer(str body, struct buf *password, struct buf *why);
-
 // The answers DSM gives, read as Go's encoding/json reads them into the Go's structs.
 STATUS enum status nas_admin_login_answer(str body, struct buf *sid, struct buf *token, struct buf *why);
 STATUS enum status nas_admin_call_answer(str body, struct buf *out, struct buf *why);

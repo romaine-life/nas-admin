@@ -1,7 +1,8 @@
 # nas-admin
 
-Administers the NAS as its `automation` admin account, whose password is in OpenBao
-(`secret/nas/automation`) and never typed or printed. The nas tool, router and homesvc use it, and
+Administers the NAS as its `automation` admin account, whose password is ix's secret
+`nas/automation/password` (a birth brings it from the wad: OpenBao's `secret/nas/automation`) and
+never typed or printed. The nas tool, router and homesvc use it, and
 [nascred](https://forgejo.romaine.life/romaine-life/nascred) signs logons in with it.
 
 The world's component is C (ORD-327). The Rust it replaced and the older Go package are in git
@@ -11,8 +12,7 @@ history (ORD-368).
 
 `include/nas_admin.h`:
 
-- `nas_admin_password`: the automation account's password from OpenBao, read with this PC's device
-  key within 30 seconds.
+- `nas_admin_password`: the automation account's password, from ix's secrets.
 - `nas_admin_sudo`: a command as root on the NAS. The account signs in with this PC's key
   (`~/.ssh/nas_automation`), and sudo reads the password on stdin. The output comes back without
   the lines OpenSSH and sudo add to every call (`nas_admin_clean`). `nas_admin_sudo_input`
@@ -66,8 +66,8 @@ Its errors are worded as the Go's were.
 
 The tests are `test/nas_admin_test.c`, on ix/builder's harness; the C suite (pipeline-templates
 `suites/c`) builds them and runs them under the sanitizers. They cover `Clean`, the parameters,
-the ssh config's Host lines, the password's read from a stand-in OpenBao, DSM's and OpenBao's JSON
-against Go 1.26's words, the forms, and Go's quoting. Nothing reaches the NAS or OpenBao.
+the ssh config's Host lines, DSM's JSON against Go 1.26's words, the forms, and Go's quoting.
+Nothing reaches the NAS.
 
 The account's command path was also run once by hand against the NAS: SetupMachine's last check,
 `echo nas-admin ok: $(whoami)`, signed in with this PC's key and the NAS's ECDSA host key checked
