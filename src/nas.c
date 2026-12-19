@@ -18,11 +18,6 @@ uint32_t nas_admin_utf8_next(str s, size_t at, size_t *len) {
     return c == UTF8_REPLACEMENT && *len == 1 ? UINT32_MAX : c;
 }
 
-bool nas_admin_space(uint32_t c) {
-    return (c >= 0x09 && c <= 0x0D) || c == 0x20 || c == 0x85 || c == 0xA0 || c == 0x1680 ||
-           (c >= 0x2000 && c <= 0x200A) || c == 0x2028 || c == 0x2029 || c == 0x202F || c == 0x205F || c == 0x3000;
-}
-
 bool nas_admin_equal_fold(str s, str word) {
     size_t i = 0;
     for (size_t w = 0; w < word.len; w++) {
@@ -46,33 +41,6 @@ bool nas_admin_equal_fold(str s, str word) {
         i = nas_admin_plus(i, n);
     }
     return i == s.len;
-}
-
-str nas_admin_trim_space(str s) {
-    size_t start = 0;
-    while (start < s.len) {
-        size_t n = 0;
-        uint32_t c = nas_admin_utf8_next(s, start, &n);
-        if (c == UINT32_MAX || !nas_admin_space(c)) {
-            break;
-        }
-        start = nas_admin_plus(start, n);
-    }
-    size_t end = s.len;
-    while (end > start) {
-        // Back to the start of the last character.
-        size_t at = nas_admin_minus(end, 1);
-        while (at > start && ((uint8_t)s.ptr[at] & 0xC0U) == 0x80U) {
-            at--;
-        }
-        size_t n = 0;
-        uint32_t c = nas_admin_utf8_next(s, at, &n);
-        if (c == UINT32_MAX || nas_admin_plus(at, n) != end || !nas_admin_space(c)) {
-            break;
-        }
-        end = at;
-    }
-    return str_slice(s, start, nas_admin_minus(end, start));
 }
 
 // Go's strconv.IsPrint, but for the code points no Unicode version has assigned yet, which print
@@ -282,14 +250,14 @@ bool nas_admin_has_host(str config, str name) {
         while (i < line.len) {
             size_t n = 0;
             uint32_t c = nas_admin_utf8_next(line, i, &n);
-            if (c != UINT32_MAX && nas_admin_space(c)) {
+            if (c != UINT32_MAX && utf8_is_space(c)) {
                 i = nas_admin_plus(i, n);
                 continue;
             }
             size_t start = i;
             while (i < line.len) {
                 c = nas_admin_utf8_next(line, i, &n);
-                if (c != UINT32_MAX && nas_admin_space(c)) {
+                if (c != UINT32_MAX && utf8_is_space(c)) {
                     break;
                 }
                 i = nas_admin_plus(i, n);

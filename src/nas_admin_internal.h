@@ -28,13 +28,9 @@ static inline size_t nas_admin_minus(size_t a, size_t b) {
 // The next UTF-8 character of s at at, its length in *len; UINT32_MAX (length 1) for a byte that
 // doesn't start one.
 uint32_t nas_admin_utf8_next(str s, size_t at, size_t *len);
-// Go's unicode.IsSpace.
-bool nas_admin_space(uint32_t c);
 // Go's strings.EqualFold of s with an ASCII word: each letter in either case, and Unicode's other
 // letters that fold to it (U+017F for s, U+212A for k).
 bool nas_admin_equal_fold(str s, str word);
-// Go's strings.TrimSpace.
-str nas_admin_trim_space(str s);
 
 // The automation account's command on the NAS, as `ssh -o BatchMode=yes nas-admin <command>` ran
 // it: host nas port 22, its key checked against ~/.ssh/known_hosts and never added, signed in with

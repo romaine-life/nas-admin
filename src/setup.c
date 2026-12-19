@@ -440,8 +440,7 @@ STATUS enum status nas_admin_setup_machine_at(struct buf *log, str address, nas_
     buf_init(&known_hosts, alloc_heap());
     nas_admin_ssh_path(STR("known_hosts"), &known_hosts);
     if (s == status_ok) {
-        s = nas_admin_authorize(nas_admin_trim_space(buf_str(&pub)), buf_str(&known_hosts), address, password, context,
-                                why);
+        s = nas_admin_authorize(utf8_trim_space(buf_str(&pub)), buf_str(&known_hosts), address, password, context, why);
     }
 
     struct buf cfg;
