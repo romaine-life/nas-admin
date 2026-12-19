@@ -1,5 +1,5 @@
 // nas-admin: administers the NAS as its "automation" admin account, whose password is in OpenBao
-// (secret/nas/automation) and never typed or printed. The nas tool, router and homesvc use it.
+// (secret/nas/automation) and never typed or printed. The nas tool and router use it.
 // Errors are worded as the Go package's were, which the Rust kept.
 #ifndef NAS_ADMIN_H
 #define NAS_ADMIN_H
@@ -39,44 +39,6 @@ STATUS enum status nas_admin_sudo(str command, struct buf *out, struct nas_admin
 // The same with the password given.
 STATUS enum status nas_admin_sudo_as(str password, str command, struct buf *out, struct nas_admin_failure *failure,
                                      struct buf *why);
-// nas_admin_sudo with input on the command's stdin after sudo's password line (sudo reads the
-// password a byte at a time, so the rest is the command's): homesvc deploy sends its build and a
-// service's bundle so.
-STATUS enum status nas_admin_sudo_input(str command, str input, struct buf *out, struct nas_admin_failure *failure,
-                                        struct buf *why);
-// The same with the password given.
-STATUS enum status nas_admin_sudo_as_input(str password, str command, str input, struct buf *out,
-                                           struct nas_admin_failure *failure, struct buf *why);
-
-// ---- a held connection: one sign-in, then one script after another as root
-
-struct nas_admin_held;
-
-// Where and as whom: the real NAS is nas_admin_hold's.
-struct nas_admin_where {
-    str address;     // host:port
-    str user;
-    str identity;    // the private key's file: an unencrypted ed25519 key
-    str known_hosts; // the host's key must be in it: an unknown or changed one is refused, never added
-    str password;    // sudo's
-};
-
-// Signs in to the NAS as the automation account with this PC's key, its password from OpenBao. The
-// connection is the caller's alone, one script at a time, to let go with nas_admin_release.
-STATUS enum status nas_admin_hold(struct nas_admin_held **out, struct buf *why);
-STATUS enum status nas_admin_hold_at(const struct nas_admin_where *at, struct nas_admin_held **out, struct buf *why);
-// Runs script, sh's, as root on the NAS with input on its stdin, whole and unaltered; its stdout is
-// appended to out as it came, every byte. status_ok says it ran to its end, *code then its exit. A
-// failure says in why that its end wasn't heard: it may have run, in part or whole, or not at all. After one
-// whose connection ended, every later run fails too.
-//
-// Neither script nor input is on a command line, so neither is in the NAS's log of sudo's commands or
-// its process list. What the script writes to stderr is dropped unless it never began. A script may
-// take as long as it likes: the NAS beats while it runs, and a minute without a word ends the wait.
-STATUS enum status nas_admin_held_run(struct nas_admin_held *h, str script, str input, struct buf *out, int *code,
-                                      struct buf *why);
-// Says goodbye and frees it; nullptr does nothing.
-void nas_admin_release(struct nas_admin_held *h);
 
 // ---- DSM's web API
 

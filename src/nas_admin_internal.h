@@ -41,10 +41,6 @@ STATUS enum status nas_admin_ssh(str command, str input, struct buf *out, struct
 // ~/.ssh, or the file called name in it, appended to out.
 void nas_admin_ssh_path(str name, struct buf *out);
 
-// What a held run's stderr says: whether the script began, and the lines that are neither the beat nor
-// the noise every call has, joined with " / ", appended to said.
-bool nas_admin_held_said(str stderr_text, struct buf *said);
-
 // The answers DSM gives, read as Go's encoding/json reads them into the Go's structs.
 STATUS enum status nas_admin_login_answer(str body, struct buf *sid, struct buf *token, struct buf *why);
 STATUS enum status nas_admin_call_answer(str body, struct buf *out, struct buf *why);
