@@ -9,6 +9,8 @@
 // gone: no wait here is longer than a few missed beats, whatever the script takes.
 #include "nas_admin_internal.h"
 
+#include <base/codec.h>
+
 // Between two beats, and how long nothing at all may come before the connection is given up.
 #define NAS_ADMIN_HELD_BEAT "15"
 #define NAS_ADMIN_HELD_WAIT_MS 60000U
@@ -142,30 +144,6 @@ STATUS enum status nas_admin_hold(struct nas_admin_held **out, struct buf *why) 
     return s;
 }
 
-static void nas_admin_base64(str in, struct buf *out) {
-    static const char abc[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    uint32_t bits = 0;
-    unsigned held = 0;
-    size_t wrote = 0;
-    for (size_t i = 0; i < in.len; i++) {
-        bits = (bits << 8U) | (uint8_t)in.ptr[i];
-        held += 8;
-        while (held >= 6) {
-            held -= 6;
-            buf_put_byte(out, abc[(bits >> held) & 0x3FU]);
-            wrote = nas_admin_plus(wrote, 1);
-        }
-    }
-    if (held > 0) {
-        buf_put_byte(out, abc[(bits << (6U - held)) & 0x3FU]);
-        wrote = nas_admin_plus(wrote, 1);
-    }
-    while (wrote % 4 != 0) {
-        buf_put_byte(out, '=');
-        wrote = nas_admin_plus(wrote, 1);
-    }
-}
-
 bool nas_admin_held_said(str stderr_text, struct buf *said) {
     struct buf clean;
     buf_init(&clean, alloc_heap());
@@ -201,7 +179,7 @@ STATUS enum status nas_admin_held_run(struct nas_admin_held *h, str script, str 
     buf_init(&fed, alloc_heap());
     buf_put(&fed, buf_str(&h->password));
     buf_put(&fed, STR("\n#ix "));
-    nas_admin_base64(script, &fed);
+    base64_encode(&fed, base64_standard, script);
     buf_put_byte(&fed, '\n');
     buf_put(&fed, input);
     struct buf words;

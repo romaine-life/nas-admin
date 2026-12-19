@@ -2,6 +2,7 @@
 // errors and the setup use.
 #include "nas_admin_internal.h"
 
+#include <base/utf8.h>
 #include <secrets.h>
 
 // The automation account's password among ix's secrets (from the wad: OpenBao's secret/nas/automation).
@@ -12,45 +13,9 @@
 // ---- text as Go reads it
 
 uint32_t nas_admin_utf8_next(str s, size_t at, size_t *len) {
-    *len = 1;
-    uint32_t b0 = (uint8_t)s.ptr[at];
-    if (b0 < 0x80) {
-        return b0;
-    }
-    size_t need = 0;
-    uint32_t c = 0;
-    uint32_t low = 0x80;
-    uint32_t high = 0xBF; // the second byte's range, narrowed where an encoding would be overlong
-    if (b0 >= 0xC2 && b0 <= 0xDF) {
-        need = 1;
-        c = b0 & 0x1FU;
-    } else if (b0 >= 0xE0 && b0 <= 0xEF) {
-        need = 2;
-        c = b0 & 0x0FU;
-        low = b0 == 0xE0 ? 0xA0 : 0x80;
-        high = b0 == 0xED ? 0x9F : 0xBF; // no surrogates
-    } else if (b0 >= 0xF0 && b0 <= 0xF4) {
-        need = 3;
-        c = b0 & 0x07U;
-        low = b0 == 0xF0 ? 0x90 : 0x80;
-        high = b0 == 0xF4 ? 0x8F : 0xBF;
-    } else {
-        return UINT32_MAX;
-    }
-    if (nas_admin_minus(s.len, at) <= need) {
-        return UINT32_MAX;
-    }
-    for (size_t k = 1; k <= need; k++) {
-        uint32_t b = (uint8_t)s.ptr[nas_admin_plus(at, k)];
-        uint32_t lo = k == 1 ? low : 0x80;
-        uint32_t hi = k == 1 ? high : 0xBF;
-        if (b < lo || b > hi) {
-            return UINT32_MAX;
-        }
-        c = (c << 6U) | (b & 0x3FU);
-    }
-    *len = nas_admin_plus(need, 1);
-    return c;
+    // ix/base's decoder; a bad byte (U+FFFD one byte wide, where a real U+FFFD is three) is UINT32_MAX here.
+    uint32_t c = utf8_decode(s, at, len);
+    return c == UTF8_REPLACEMENT && *len == 1 ? UINT32_MAX : c;
 }
 
 bool nas_admin_space(uint32_t c) {

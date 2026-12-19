@@ -7,6 +7,7 @@
 // written to a file, a log, an argument or the environment.
 #include "nas_admin_internal.h"
 
+#include <base/utf8.h>
 #include <libgit2_world.h>
 
 #define NAS_ADMIN_USER "automation"
@@ -26,20 +27,6 @@ static const char nas_admin_script[] =
     "mkdir -p \"$HOME/.ssh\" && chmod 700 \"$HOME/.ssh\" && read -r key && { grep -qxF \"$key\" "
     "\"$HOME/.ssh/authorized_keys\" 2>/dev/null || echo \"$key\" >> \"$HOME/.ssh/authorized_keys\"; } && chmod 600 "
     "\"$HOME/.ssh/authorized_keys\"";
-
-// Go's string(b) as printed: each byte that isn't UTF-8 as U+FFFD.
-static void nas_admin_lossy(str s, struct buf *out) {
-    size_t i = 0;
-    while (i < s.len) {
-        size_t n = 0;
-        if (nas_admin_utf8_next(s, i, &n) == UINT32_MAX) {
-            buf_put(out, STR("\xEF\xBF\xBD"));
-        } else {
-            buf_put(out, str_slice(s, i, n));
-        }
-        i = nas_admin_plus(i, n);
-    }
-}
 
 void nas_admin_ssh_path(str name, struct buf *out) {
     struct buf home;
@@ -240,7 +227,7 @@ STATUS static enum status nas_admin_add_key(struct ssh_world_conn *c, str public
         buf_put(why, STR("adding the key on the NAS: "));
         buf_put(why, buf_str(&e));
         buf_put(why, STR(": "));
-        nas_admin_lossy(buf_str(&out), why);
+        utf8_lossy(why, buf_str(&out), utf8_lossy_go);
     }
     buf_drop(&e);
     ssh_world_exit_drop(&exit);
