@@ -3,6 +3,7 @@
 #include "nas_admin_internal.h"
 
 #include <base/utf8.h>
+#include <gotext.h>
 #include <secrets.h>
 
 // The automation account's password among ix's secrets (from the wad: OpenBao's secret/nas/automation).
@@ -43,31 +44,6 @@ bool nas_admin_equal_fold(str s, str word) {
     return i == s.len;
 }
 
-// Go's strconv.IsPrint, but for the code points no Unicode version has assigned yet, which print
-// here as themselves (README.md).
-static bool nas_admin_printable(uint32_t c) {
-    if (c < 0x80) {
-        return c >= 0x20 && c < 0x7F;
-    }
-    if (c <= 0x9F || c == 0xA0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200F) || (c >= 0x2028 && c <= 0x202F) ||
-        (c >= 0x205F && c <= 0x206F) || c == 0x3000) {
-        return false;
-    }
-    if (c == 0xAD || (c >= 0x600 && c <= 0x605) || c == 0x61C || c == 0x6DD || c == 0x70F || c == 0x890 ||
-        c == 0x891 || c == 0x8E2 || c == 0x180E || c == 0xFEFF || (c >= 0xFFF9 && c <= 0xFFFB) || c == 0x110BD ||
-        c == 0x110CD || (c >= 0x13430 && c <= 0x1343F) || (c >= 0x1BCA0 && c <= 0x1BCA3) ||
-        (c >= 0x1D173 && c <= 0x1D17A) || c == 0xE0001 || (c >= 0xE0020 && c <= 0xE007F)) {
-        return false;
-    }
-    if ((c >= 0xE000 && c <= 0xF8FF) || c >= 0xF0000) {
-        return false;
-    }
-    if ((c >= 0xFDD0 && c <= 0xFDEF) || (c & 0xFFFEU) == 0xFFFEU) {
-        return false;
-    }
-    return c <= 0x10FFFF;
-}
-
 void nas_admin_quote(str s, struct buf *out) {
     buf_put_byte(out, '"');
     size_t i = 0;
@@ -80,7 +56,7 @@ void nas_admin_quote(str s, struct buf *out) {
         } else if (c == '"' || c == '\\') {
             buf_put_byte(out, '\\');
             buf_put_byte(out, (char)c);
-        } else if (nas_admin_printable(c)) {
+        } else if (gotext_is_print(c)) {
             buf_put(out, str_slice(s, i, n));
         } else if (c == 0x07) {
             buf_put(out, STR("\\a"));

@@ -18,3 +18,5 @@ ix/logline
 ix/ssh-world
 # DSM's answers, read as Go's encoding/json reads them.
 yyjson
+# Go's strconv.IsPrint: what its quoting shows as it is (gotext_is_print, the one table).
+ix/gotext

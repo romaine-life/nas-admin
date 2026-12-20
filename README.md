@@ -51,8 +51,8 @@ Its errors are worded as the Go's were.
 - The comment on a new key names the PC by `gethostname` (`platform_hostname`).
 - JSON that doesn't parse gives Go's "unexpected end of JSON input" when it is cut short, and
   yyjson's words otherwise. A string's invalid UTF-8 is kept as it came, not replaced with U+FFFD.
-- Go's `IsPrint`, which the quoting uses, is approximated: unassigned code points print as
-  themselves.
+- Go's `IsPrint`, which the quoting uses, is ix/gotext's `gotext_is_print`, approximated:
+  unassigned code points print as themselves.
 
 ## Run and test
 
