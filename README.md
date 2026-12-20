@@ -45,7 +45,8 @@ Its errors are worded as the Go's were.
 - The host check needs no host key algorithm list: ssh-world offers ecdsa-sha2-nistp256 and
   ssh-ed25519, and the NAS's key is ECDSA P-256.
 - git's trust of the NAS's shares is read and added through libgit2 in the user's global git
-  config. A failure gives libgit2's words, not git's exit status.
+  config. A failure gives libgit2's words, not git's exit status. The share it names is its door `files`
+  (`smb://NelsonNAS/files`, `doors.h`), to go: ix opens nothing on it.
 - A file that can't be opened or read gives the platform's words ("can't open <path>: ..."), not
   Go's ("open <path>: ...").
 - The comment on a new key names the PC by `gethostname` (`platform_hostname`).
