@@ -90,7 +90,7 @@ STATUS enum status nas_admin_parse_params(const str *args, size_t count, struct 
 void nas_admin_home_dir(struct buf *out);
 // An ssh config names a host: a "Host" line (any case) listing it (hasHost).
 bool nas_admin_has_host(str config, str name);
-// Go's strconv.Quote, which the errors use.
+// Go's strconv.Quote, which the errors use: ix/gotext's gotext_quote, under the name ix/router calls.
 void nas_admin_quote(str s, struct buf *out);
 
 // The password, given to setup for its one sign-in by password; appended to out.

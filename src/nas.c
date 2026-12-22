@@ -44,45 +44,7 @@ bool nas_admin_equal_fold(str s, str word) {
     return i == s.len;
 }
 
-void nas_admin_quote(str s, struct buf *out) {
-    buf_put_byte(out, '"');
-    size_t i = 0;
-    while (i < s.len) {
-        size_t n = 0;
-        uint32_t c = nas_admin_utf8_next(s, i, &n);
-        if (c == UINT32_MAX) {
-            // Go decodes each byte that isn't UTF-8 on its own, as RuneError, and quotes it.
-            buf_format(out, "\\x%02x", (unsigned)(uint8_t)s.ptr[i]);
-        } else if (c == '"' || c == '\\') {
-            buf_put_byte(out, '\\');
-            buf_put_byte(out, (char)c);
-        } else if (gotext_is_print(c)) {
-            buf_put(out, str_slice(s, i, n));
-        } else if (c == 0x07) {
-            buf_put(out, STR("\\a"));
-        } else if (c == 0x08) {
-            buf_put(out, STR("\\b"));
-        } else if (c == 0x0C) {
-            buf_put(out, STR("\\f"));
-        } else if (c == '\n') {
-            buf_put(out, STR("\\n"));
-        } else if (c == '\r') {
-            buf_put(out, STR("\\r"));
-        } else if (c == '\t') {
-            buf_put(out, STR("\\t"));
-        } else if (c == 0x0B) {
-            buf_put(out, STR("\\v"));
-        } else if (c < 0x20 || c == 0x7F) {
-            buf_format(out, "\\x%02x", (unsigned)c);
-        } else if (c < 0x10000) {
-            buf_format(out, "\\u%04x", (unsigned)c);
-        } else {
-            buf_format(out, "\\U%08x", (unsigned)c);
-        }
-        i = nas_admin_plus(i, n);
-    }
-    buf_put_byte(out, '"');
-}
+void nas_admin_quote(str s, struct buf *out) { gotext_quote(s, out); }
 
 // ---- the password
 
