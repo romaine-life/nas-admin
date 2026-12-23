@@ -4,7 +4,6 @@
 
 #include "../include/nas_admin.h"
 
-#include <platform.h>
 #include <ssh_world.h>
 #include <stdckdint.h>
 #include <string.h>

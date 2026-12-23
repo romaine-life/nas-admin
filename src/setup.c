@@ -6,6 +6,8 @@
 // (encrypted on the wire) and dropped when the sign-in ends, before the key is sent. It is never
 // written to a file, a log, an argument or the environment.
 #include "nas_admin_internal.h"
+#include "platform/core.h"
+#include "platform/system.h"
 
 #include <base/utf8.h>
 #include <libgit2_world.h>
