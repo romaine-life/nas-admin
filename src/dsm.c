@@ -5,6 +5,7 @@
 #include "nas_admin_doors.h"
 
 #include <yyjson.h>
+#include <platform/secret.h>
 
 // ---- Go's json.Unmarshal into a struct
 
@@ -249,7 +250,7 @@ void nas_admin_params_set(struct nas_admin_params *p, str key, str value) {
     }
     buf_init(&p->keys[p->len], alloc_heap());
     buf_put(&p->keys[p->len], key);
-    buf_init(&p->values[p->len], alloc_heap());
+    buf_init(&p->values[p->len], platform_secret_heap());
     buf_put(&p->values[p->len], value);
     p->len = nas_admin_plus(p->len, 1);
 }
@@ -313,8 +314,8 @@ void nas_admin_encode(const struct nas_admin_params *params, struct buf *out) {
 // ---- the session
 
 static void nas_admin_session_init(struct nas_admin_session *s, str url) {
-    buf_init(&s->sid, alloc_heap());
-    buf_init(&s->token, alloc_heap());
+    buf_init(&s->sid, platform_secret_heap());
+    buf_init(&s->token, platform_secret_heap());
     buf_init(&s->url, alloc_heap());
     buf_put(&s->url, url);
 }
@@ -365,7 +366,7 @@ STATUS static enum status nas_admin_post(const struct nas_admin_session *s, str 
 
 STATUS enum status nas_admin_login(struct nas_admin_session *s, struct buf *why) {
     struct buf pw;
-    buf_init(&pw, alloc_heap());
+    buf_init(&pw, platform_secret_heap());
     enum status st = nas_admin_password(&pw, why);
     if (st == status_ok) {
         st = nas_admin_login_at(STR(NAS_ADMIN_DSM), buf_str(&pw), s, why);
@@ -389,7 +390,7 @@ STATUS enum status nas_admin_login_at(str url, str password, struct nas_admin_se
     nas_admin_params_set(&v, STR("enable_syno_token"), STR("yes"));
     nas_admin_params_set(&v, STR("session"), STR("automation"));
     struct buf form;
-    buf_init(&form, alloc_heap());
+    buf_init(&form, platform_secret_heap());
     nas_admin_encode(&v, &form);
     struct buf body;
     buf_init(&body, alloc_heap());
@@ -419,7 +420,7 @@ STATUS enum status nas_admin_call(const struct nas_admin_session *s, str api, st
         nas_admin_params_set(&v, buf_str(&params->keys[i]), buf_str(&params->values[i]));
     }
     struct buf form;
-    buf_init(&form, alloc_heap());
+    buf_init(&form, platform_secret_heap());
     nas_admin_encode(&v, &form);
     struct buf body;
     buf_init(&body, alloc_heap());
