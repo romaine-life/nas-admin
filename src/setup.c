@@ -11,6 +11,7 @@
 
 #include <base/utf8.h>
 #include <libgit2_world.h>
+#include <platform/secret.h>
 
 #define NAS_ADMIN_USER "automation"
 
@@ -242,7 +243,7 @@ STATUS static enum status nas_admin_add_key(struct ssh_world_conn *c, str public
 STATUS static enum status nas_admin_authorize(str public_key, str known_hosts, str address,
                                               nas_admin_password_source *password, void *context, struct buf *why) {
     struct buf pw;
-    buf_init(&pw, alloc_heap());
+    buf_init(&pw, platform_secret_heap());
     if (password(context, &pw, why) != status_ok) {
         buf_drop(&pw);
         return status_failed;
@@ -318,7 +319,7 @@ STATUS static enum status nas_admin_make_key(str path, struct buf *why) {
         s = platform_random(&check, sizeof check, &err);
     }
     struct buf priv;
-    buf_init(&priv, alloc_heap());
+    buf_init(&priv, platform_secret_heap());
     struct buf pub;
     buf_init(&pub, alloc_heap());
     struct buf pub_path;

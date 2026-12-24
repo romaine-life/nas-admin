@@ -5,6 +5,7 @@
 #include <base/utf8.h>
 #include <gotext.h>
 #include <secrets.h>
+#include <platform/secret.h>
 
 // The automation account's password among ix's secrets (from the wad: OpenBao's secret/nas/automation).
 #define NAS_ADMIN_PASSWORD_SECRET "nas/automation/password"
@@ -108,7 +109,7 @@ void nas_admin_clean(str in, struct buf *out) {
 STATUS enum status nas_admin_sudo(str command, struct buf *out, struct nas_admin_failure *failure, struct buf *why) {
     *failure = (struct nas_admin_failure){0};
     struct buf pw;
-    buf_init(&pw, alloc_heap());
+    buf_init(&pw, platform_secret_heap());
     enum status s = nas_admin_password(&pw, why);
     if (s == status_ok) {
         s = nas_admin_sudo_as(buf_str(&pw), command, out, failure, why);
@@ -124,7 +125,7 @@ STATUS enum status nas_admin_sudo_as(str password, str command, struct buf *out,
     buf_put(&line, STR("sudo -S -p '' "));
     buf_put(&line, command);
     struct buf fed;
-    buf_init(&fed, alloc_heap());
+    buf_init(&fed, platform_secret_heap());
     buf_put(&fed, password);
     buf_put_byte(&fed, '\n');
     struct buf raw;
